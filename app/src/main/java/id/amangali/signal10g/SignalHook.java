@@ -670,4 +670,47 @@ public class SignalHook implements IXposedHookLoadPackage {
             }
         }
     }
+
+    private static String readLivePref(de.robv.android.xposed.XSharedPreferences xPrefs, String key, String defVal) {
+        try {
+            if (xPrefs != null) {
+                xPrefs.reload();
+                String v = xPrefs.getString(key, null);
+                if (v != null && !v.isEmpty()) return v;
+            }
+        } catch (Throwable ignored) {}
+        try {
+            java.io.File f = new java.io.File("/data/local/tmp/signal_bungul_live.properties");
+            if (f.exists() && f.canRead()) {
+                java.util.Properties p = new java.util.Properties();
+                try (java.io.FileInputStream fis = new java.io.FileInputStream(f)) {
+                    p.load(fis);
+                    String v = p.getProperty(key);
+                    if (v != null && !v.isEmpty()) return v;
+                }
+            }
+        } catch (Throwable ignored) {}
+        return defVal;
+    }
+
+    private static int readLiveInt(de.robv.android.xposed.XSharedPreferences xPrefs, String key, int defVal) {
+        try {
+            if (xPrefs != null) {
+                xPrefs.reload();
+                if (xPrefs.contains(key)) return xPrefs.getInt(key, defVal);
+            }
+        } catch (Throwable ignored) {}
+        try {
+            java.io.File f = new java.io.File("/data/local/tmp/signal_bungul_live.properties");
+            if (f.exists() && f.canRead()) {
+                java.util.Properties p = new java.util.Properties();
+                try (java.io.FileInputStream fis = new java.io.FileInputStream(f)) {
+                    p.load(fis);
+                    String v = p.getProperty(key);
+                    if (v != null && !v.isEmpty()) return Integer.parseInt(v.trim());
+                }
+            }
+        } catch (Throwable ignored) {}
+        return defVal;
+    }
 }

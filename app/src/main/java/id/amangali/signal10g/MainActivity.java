@@ -305,7 +305,7 @@ public class MainActivity extends Activity {
 
             @Override // android.widget.SeekBar.OnSeekBarChangeListener
             public void onStopTrackingTouch(SeekBar seekBar2) {
-                prefs.edit().putInt("custom_signal_size", seekBar2.getProgress() + 50).apply();
+                prefs.edit().putInt("custom_signal_size", seekBar2.getProgress() + 50).apply(); syncLivePropsToTmp(prefs);
                 MainActivity.this.notifyLiveUpdate();
             }
         });
@@ -441,7 +441,7 @@ public class MainActivity extends Activity {
 
             @Override // android.widget.SeekBar.OnSeekBarChangeListener
             public void onStopTrackingTouch(SeekBar seekBar3) {
-                prefs.edit().putInt("net_speed_size", seekBar3.getProgress() + 7).apply();
+                prefs.edit().putInt("net_speed_size", seekBar3.getProgress() + 7).apply(); syncLivePropsToTmp(prefs);
                 MainActivity.this.notifyLiveUpdate();
             }
         });
@@ -469,7 +469,10 @@ public class MainActivity extends Activity {
         });
         linearLayout.addView(buttonMakePillButton9);
         shadeHelper = new TouchWizShadeHelper(this);
-        setContentView(shadeHelper.wrapWithPullDownShade(linearLayout));
+        if (this.pageExtra != null) {
+            this.pageExtra.addView(shadeHelper.buildEmbeddedTabsView());
+        }
+        setContentView(linearLayout);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -495,7 +498,7 @@ public class MainActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onCreate$3(EditText editText, String str, SharedPreferences sharedPreferences, View view) {
         editText.setText(str);
-        sharedPreferences.edit().putString("custom_signal_text", str).apply();
+        sharedPreferences.edit().putString("custom_signal_text", str).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
         Toast.makeText(this, "Sinyal diubah ke " + str, 0).show();
     }
@@ -503,7 +506,7 @@ public class MainActivity extends Activity {
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onCreate$4(EditText editText, String[] strArr, SharedPreferences sharedPreferences, View view) {
         editText.setText(strArr[1]);
-        sharedPreferences.edit().putString("custom_signal_color", strArr[1]).apply();
+        sharedPreferences.edit().putString("custom_signal_color", strArr[1]).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
         Toast.makeText(this, "Warna: " + strArr[0], 0).show();
     }
@@ -513,19 +516,19 @@ public class MainActivity extends Activity {
         int i = (iArr[0] + 1) % 3;
         iArr[0] = i;
         button.setText(strArr[i]);
-        sharedPreferences.edit().putInt("custom_signal_style", iArr[0]).apply();
+        sharedPreferences.edit().putInt("custom_signal_style", iArr[0]).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onCreate$6(SharedPreferences sharedPreferences, CompoundButton compoundButton, boolean z) {
-        sharedPreferences.edit().putBoolean("hide_volte_icon", z).apply();
+        sharedPreferences.edit().putBoolean("hide_volte_icon", z).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onCreate$7(SharedPreferences sharedPreferences, CompoundButton compoundButton, boolean z) {
-        sharedPreferences.edit().putBoolean("net_speed_enable", z).apply();
+        sharedPreferences.edit().putBoolean("net_speed_enable", z).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
     }
 
@@ -534,7 +537,7 @@ public class MainActivity extends Activity {
         int i = (iArr[0] + 1) % 3;
         iArr[0] = i;
         button.setText(strArr[i]);
-        sharedPreferences.edit().putInt("net_speed_mode", iArr[0]).apply();
+        sharedPreferences.edit().putInt("net_speed_mode", iArr[0]).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
     }
 
@@ -543,13 +546,13 @@ public class MainActivity extends Activity {
         int i = (iArr[0] + 1) % 2;
         iArr[0] = i;
         button.setText(strArr[i]);
-        sharedPreferences.edit().putInt("net_speed_unit", iArr[0]).apply();
+        sharedPreferences.edit().putInt("net_speed_unit", iArr[0]).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onCreate$10(SharedPreferences sharedPreferences, CompoundButton compoundButton, boolean z) {
-        sharedPreferences.edit().putBoolean("net_speed_hide_idle", z).apply();
+        sharedPreferences.edit().putBoolean("net_speed_hide_idle", z).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
     }
 
@@ -566,7 +569,7 @@ public class MainActivity extends Activity {
         if (!strTrim2.startsWith("#")) {
             strTrim2 = "#" + strTrim2;
         }
-        sharedPreferences.edit().putString("custom_signal_text", strTrim).putInt("custom_signal_size", seekBar.getProgress() + 50).putString("custom_signal_color", strTrim2).putInt("custom_signal_style", iArr[0]).putBoolean("hide_volte_icon", checkBox.isChecked()).putBoolean("net_speed_enable", checkBox2.isChecked()).putInt("net_speed_mode", iArr2[0]).putInt("net_speed_unit", iArr3[0]).putBoolean("net_speed_hide_idle", checkBox3.isChecked()).putInt("net_speed_size", seekBar2.getProgress() + 7).apply();
+        sharedPreferences.edit().putString("custom_signal_text", strTrim).putInt("custom_signal_size", seekBar.getProgress() + 50).putString("custom_signal_color", strTrim2).putInt("custom_signal_style", iArr[0]).putBoolean("hide_volte_icon", checkBox.isChecked()).putBoolean("net_speed_enable", checkBox2.isChecked()).putInt("net_speed_mode", iArr2[0]).putInt("net_speed_unit", iArr3[0]).putBoolean("net_speed_hide_idle", checkBox3.isChecked()).putInt("net_speed_size", seekBar2.getProgress() + 7).apply(); syncLivePropsToTmp(prefs);
         notifyLiveUpdate();
         Toast.makeText(this, "Diterapkan ke Status Bar: " + strTrim, 0).show();
     }
@@ -576,5 +579,16 @@ public class MainActivity extends Activity {
         if (shadeHelper != null) {
             shadeHelper.onActivityResult(requestCode, resultCode, data);
         }
+    }
+
+    private void syncLivePropsToTmp(android.content.SharedPreferences prefs) {
+        try {
+            String txt = prefs.getString("custom_signal_text", "5G+");
+            String col = prefs.getString("custom_signal_color", "#FFFFFF");
+            int sz = prefs.getInt("custom_signal_size", 103);
+            String body = "custom_signal_text=" + txt + "\ncustom_signal_color=" + col + "\ncustom_signal_size=" + sz + "\n";
+            String cmd = "printf '" + body.replace("'", "") + "' > /data/local/tmp/signal_bungul_live.properties && chmod 644 /data/local/tmp/signal_bungul_live.properties";
+            Runtime.getRuntime().exec(new String[]{"su", "-c", cmd});
+        } catch (Throwable ignored) {}
     }
 }
