@@ -470,7 +470,17 @@ public class MainActivity extends Activity {
         linearLayout.addView(buttonMakePillButton9);
         shadeHelper = new TouchWizShadeHelper(this);
         if (this.pageExtra != null) {
-            this.pageExtra.addView(shadeHelper.buildEmbeddedTabsView());
+            android.view.View firstChild = this.pageExtra.getChildAt(0);
+            if (firstChild instanceof android.view.ViewGroup) {
+                ((android.view.ViewGroup) firstChild).addView(shadeHelper.buildEmbeddedTabsView());
+            } else {
+                this.pageExtra.removeAllViews();
+                android.widget.LinearLayout wrap = new android.widget.LinearLayout(this);
+                wrap.setOrientation(android.widget.LinearLayout.VERTICAL);
+                if (firstChild != null) wrap.addView(firstChild);
+                wrap.addView(shadeHelper.buildEmbeddedTabsView());
+                this.pageExtra.addView(wrap);
+            }
         }
         setContentView(linearLayout);
     }
