@@ -334,17 +334,10 @@ public class MainActivity extends Activity {
         topTabScroll.setHorizontalScrollBarEnabled(false);
         topTabScroll.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
 
-        android.widget.LinearLayout sixTabRow = new android.widget.LinearLayout(this);
-        sixTabRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        sixTabRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        sixTabRow.setPadding(8, 6, 8, 6);
 
-        String[] sixTitles = {"SIGNAL", "NETSPEED", "FB", "WA", "YT MUSIC", "JAV"};
-        sixTabs = new android.widget.TextView[6];
         for (int tIdx = 0; tIdx < 6; tIdx++) {
             final int targetIdx = tIdx;
             android.widget.TextView tvTab = new android.widget.TextView(this);
-            tvTab.setText(sixTitles[tIdx]);
             tvTab.setTextSize(11.5f);
             tvTab.setTypeface(null, android.graphics.Typeface.BOLD);
             tvTab.setGravity(android.view.Gravity.CENTER);
@@ -354,10 +347,7 @@ public class MainActivity extends Activity {
             if (tIdx > 0) tLp.leftMargin = 12;
             tvTab.setLayoutParams(tLp);
             tvTab.setOnClickListener(v -> switchTab(targetIdx, true));
-            sixTabs[tIdx] = tvTab;
-            sixTabRow.addView(tvTab);
         }
-        topTabScroll.addView(sixTabRow);
         linearLayout.addView(linearLayout4);
         FrameLayout frameLayout = new FrameLayout(this);
         frameLayout.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
