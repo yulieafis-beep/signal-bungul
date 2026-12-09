@@ -497,6 +497,9 @@ public class MainActivity extends Activity {
         this.pageExtra.addView(linearLayout8);
         frameLayout.addView(this.pageSignal);
         frameLayout.addView(this.pageExtra);
+        if (shadeHelper == null) {
+            shadeHelper = new TouchWizShadeHelper(this);
+        }
         pageFb = shadeHelper.createFbPage();
         pageWa = shadeHelper.createWaPage();
         pageYt = shadeHelper.createYtMusicPageWithArtBg();
