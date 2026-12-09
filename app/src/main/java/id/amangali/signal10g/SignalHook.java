@@ -359,7 +359,7 @@ public class SignalHook implements IXposedHookLoadPackage {
     }
 
     /* JADX INFO: renamed from: id.fisbot.v69.SignalHook$2, reason: invalid class name */
-    class AnonymousClass2 extends BroadcastReceiver {
+    static class AnonymousClass2 extends BroadcastReceiver {
         AnonymousClass2() {
         }
 
@@ -431,11 +431,11 @@ public class SignalHook implements IXposedHookLoadPackage {
                 clockViewRef = new WeakReference<>(textView);
                 View r2 = textView;
                 ViewGroup r1 = textView.getParent() instanceof ViewGroup ? (ViewGroup) textView.getParent() : null;
-                while (r1 != 0 && !(r1 instanceof LinearLayout) && (r1.getParent() instanceof ViewGroup)) {
+                while (r1 != null && !(r1 instanceof LinearLayout) && (r1.getParent() instanceof ViewGroup)) {
                     r2 = r1;
                     r1 = (ViewGroup) r1.getParent();
                 }
-                if (r1 != 0 && r1.findViewWithTag("fisbot69_netspeed") == null) {
+                if (r1 != null && r1.findViewWithTag("fisbot69_netspeed") == null) {
                     TextView textView2 = new TextView(textView.getContext());
                     textView2.setTag("fisbot69_netspeed");
                     textView2.setText("0\nkB/s");

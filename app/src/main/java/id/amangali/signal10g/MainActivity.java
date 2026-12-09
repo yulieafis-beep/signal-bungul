@@ -207,7 +207,7 @@ public class MainActivity extends Activity {
         buttonMakePillButton.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda0
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                this.f$0.lambda$onCreate$0(view);
+                MainActivity.this.lambda$onCreate$0(view);
             }
         });
         linearLayout2.addView(buttonMakePillButton);
@@ -225,7 +225,7 @@ public class MainActivity extends Activity {
         this.tabBtnSignal.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda5
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                this.f$0.lambda$onCreate$1(view);
+                MainActivity.this.lambda$onCreate$1(view);
             }
         });
         Button buttonMakePillButton3 = makePillButton("Extra", "#00000000", "#B8AFA6");
@@ -234,7 +234,7 @@ public class MainActivity extends Activity {
         this.tabBtnExtra.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda6
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                this.f$0.lambda$onCreate$2(view);
+                MainActivity.this.lambda$onCreate$2(view);
             }
         });
         linearLayout4.addView(this.tabBtnSignal);
@@ -275,7 +275,7 @@ public class MainActivity extends Activity {
             buttonMakePillButton4.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda7
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    this.f$0.lambda$onCreate$3(editText, str3, prefs, view);
+                    MainActivity.this.lambda$onCreate$3(editText, str3, prefs, view);
                 }
             });
             linearLayout6.addView(buttonMakePillButton4);
@@ -338,7 +338,7 @@ public class MainActivity extends Activity {
             buttonMakePillButton5.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda8
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
-                    this.f$0.lambda$onCreate$4(editText2, strArr4, prefs, view);
+                    MainActivity.this.lambda$onCreate$4(editText2, strArr4, prefs, view);
                 }
             });
             linearLayout7.addView(buttonMakePillButton5);
@@ -355,7 +355,7 @@ public class MainActivity extends Activity {
         buttonMakePillButton6.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda9
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                this.f$0.lambda$onCreate$5(iArr4, buttonMakePillButton6, strArr5, prefs, view);
+                MainActivity.this.lambda$onCreate$5(iArr4, buttonMakePillButton6, strArr5, prefs, view);
             }
         });
         linearLayoutMakeCardContainer.addView(buttonMakePillButton6);
@@ -367,7 +367,7 @@ public class MainActivity extends Activity {
         checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda10
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z4) {
-                this.f$0.lambda$onCreate$6(prefs, compoundButton, z4);
+                MainActivity.this.lambda$onCreate$6(prefs, compoundButton, z4);
             }
         });
         linearLayoutMakeCardContainer.addView(checkBox);
@@ -388,7 +388,7 @@ public class MainActivity extends Activity {
         checkBox2.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda11
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z4) {
-                this.f$0.lambda$onCreate$7(prefs, compoundButton, z4);
+                MainActivity.this.lambda$onCreate$7(prefs, compoundButton, z4);
             }
         });
         linearLayoutMakeCardContainer2.addView(checkBox2);
@@ -398,7 +398,7 @@ public class MainActivity extends Activity {
         buttonMakePillButton7.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda1
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                this.f$0.lambda$onCreate$8(iArr2, buttonMakePillButton7, strArr6, prefs, view);
+                MainActivity.this.lambda$onCreate$8(iArr2, buttonMakePillButton7, strArr6, prefs, view);
             }
         });
         linearLayoutMakeCardContainer2.addView(buttonMakePillButton7);
@@ -408,7 +408,7 @@ public class MainActivity extends Activity {
         buttonMakePillButton8.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda2
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                this.f$0.lambda$onCreate$9(iArr3, buttonMakePillButton8, strArr7, prefs, view);
+                MainActivity.this.lambda$onCreate$9(iArr3, buttonMakePillButton8, strArr7, prefs, view);
             }
         });
         linearLayoutMakeCardContainer2.addView(buttonMakePillButton8);
@@ -420,7 +420,7 @@ public class MainActivity extends Activity {
         checkBox3.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda3
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z4) {
-                this.f$0.lambda$onCreate$10(prefs, compoundButton, z4);
+                MainActivity.this.lambda$onCreate$10(prefs, compoundButton, z4);
             }
         });
         linearLayoutMakeCardContainer2.addView(checkBox3);
@@ -464,7 +464,7 @@ public class MainActivity extends Activity {
         buttonMakePillButton9.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda4
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                this.f$0.lambda$onCreate$11(editText, editText2, prefs, seekBar, iArr4, checkBox, checkBox2, iArr2, iArr3, checkBox3, seekBar2, view);
+                MainActivity.this.lambda$onCreate$11(editText, editText2, prefs, seekBar, iArr4, checkBox, checkBox2, iArr2, iArr3, checkBox3, seekBar2, view);
             }
         });
         linearLayout.addView(buttonMakePillButton9);
