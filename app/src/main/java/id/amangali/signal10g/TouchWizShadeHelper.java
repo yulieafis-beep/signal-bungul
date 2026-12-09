@@ -1239,10 +1239,13 @@ public class TouchWizShadeHelper {
         Runnable syncTrackInfo = () -> {
             try {
                 boolean found = false;
-                for (NotifListenerService.NotifEntry item : NotifListenerService.getCurrentNotifications()) {
-                    if ("com.google.android.apps.youtube.music".equals(item.pkg)) {
-                        tvTrack.setText(item.title != null && !item.title.isEmpty() ? item.title : "YouTube Music");
-                        tvArtist.setText(item.text != null && !item.text.isEmpty() ? item.text : "Sedang diputar");
+                for (android.service.notification.StatusBarNotification sbn : NotifListenerService.getCurrentNotifications()) {
+                    if ("com.google.android.apps.youtube.music".equals(sbn.getPackageName())) {
+                        android.os.Bundle extras = sbn.getNotification().extras;
+                        CharSequence t = extras.getCharSequence(android.app.Notification.EXTRA_TITLE);
+                        CharSequence sub = extras.getCharSequence(android.app.Notification.EXTRA_TEXT);
+                        tvTrack.setText(t != null && t.length() > 0 ? t.toString() : "YouTube Music");
+                        tvArtist.setText(sub != null && sub.length() > 0 ? sub.toString() : "Sedang diputar");
                         found = true;
                         break;
                     }
