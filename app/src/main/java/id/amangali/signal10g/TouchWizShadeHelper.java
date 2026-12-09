@@ -1466,6 +1466,23 @@ public class TouchWizShadeHelper {
         return outerFrame;
     }
 
+    public View createQsPage() {
+        View embedded = buildEmbeddedTabsView();
+        if (embedded instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) embedded;
+            if (vg.getChildCount() >= 2) {
+                View qsPanel = vg.getChildAt(1);
+                vg.removeView(qsPanel);
+                LinearLayout wrap = new LinearLayout(activity);
+                wrap.setOrientation(LinearLayout.VERTICAL);
+                wrap.setPadding(dp(10), dp(10), dp(10), dp(10));
+                wrap.addView(qsPanel);
+                return wrap;
+            }
+        }
+        return embedded;
+    }
+
     public View buildEmbeddedTabsView() {
         LinearLayout wrapper = new LinearLayout(activity);
         wrapper.setOrientation(LinearLayout.VERTICAL);
