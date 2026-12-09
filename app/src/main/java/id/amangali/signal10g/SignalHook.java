@@ -34,7 +34,7 @@ import java.util.Locale;
 
 /* JADX INFO: loaded from: classes.dex */
 public class SignalHook implements IXposedHookLoadPackage {
-    public static final String ACTION_UPDATE_CONFIG = "id.fisbot.v69.ACTION_UPDATE_CONFIG";
+    public static final String ACTION_UPDATE_CONFIG = "id.amangali.signalbungul.ACTION_UPDATE_CONFIG";
     public static final String KEY_COLOR = "custom_signal_color";
     public static final String KEY_HIDE_VOLTE = "hide_volte_icon";
     public static final String KEY_LABEL = "custom_signal_text";
@@ -45,7 +45,7 @@ public class SignalHook implements IXposedHookLoadPackage {
     public static final String KEY_NET_UNIT = "net_speed_unit";
     public static final String KEY_SIZE = "custom_signal_size";
     public static final String KEY_STYLE = "custom_signal_style";
-    public static final String PKG_NAME = "id.fisbot.v69";
+    public static final String PKG_NAME = "id.amangali.signalbungul";
     public static final String PREFS_NAME = "signal_prefs";
     private static boolean receiverRegistered = false;
     private static Handler speedHandler;
@@ -193,7 +193,7 @@ public class SignalHook implements IXposedHookLoadPackage {
             i = 64;
         }
         final int iMax = Math.max(i, ((int) Math.ceil(paint.measureText(customLabel))) + 10);
-        return new Drawable() { // from class: id.fisbot.v69.SignalHook.1
+        return new Drawable() { // from class: id.amangali.signalbungul.SignalHook.1
             private final Paint paint = new Paint(1);
 
             @Override // android.graphics.drawable.Drawable
@@ -358,14 +358,14 @@ public class SignalHook implements IXposedHookLoadPackage {
         }
     }
 
-    /* JADX INFO: renamed from: id.fisbot.v69.SignalHook$2, reason: invalid class name */
+    /* JADX INFO: renamed from: id.amangali.signalbungul.SignalHook$2, reason: invalid class name */
     static class AnonymousClass2 extends BroadcastReceiver {
         AnonymousClass2() {
         }
 
         @Override // android.content.BroadcastReceiver
         public void onReceive(Context context, Intent intent) {
-            new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: id.fisbot.v69.SignalHook$2$$ExternalSyntheticLambda0
+            new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: id.amangali.signalbungul.SignalHook$2$$ExternalSyntheticLambda0
                 @Override // java.lang.Runnable
                 public final void run() {
                     SignalHook.refreshAllLiveViews();
@@ -410,7 +410,7 @@ public class SignalHook implements IXposedHookLoadPackage {
             return;
         }
         registerLiveReceiver(textView.getContext());
-        textView.post(new Runnable() { // from class: id.fisbot.v69.SignalHook$$ExternalSyntheticLambda0
+        textView.post(new Runnable() { // from class: id.amangali.signalbungul.SignalHook$$ExternalSyntheticLambda0
             @Override // java.lang.Runnable
             public final void run() {
                 SignalHook.lambda$setupNetSpeedView$0(textView);
@@ -470,7 +470,7 @@ public class SignalHook implements IXposedHookLoadPackage {
         lastRxBytes = TrafficStats.getTotalRxBytes();
         lastTxBytes = TrafficStats.getTotalTxBytes();
         lastTimestamp = System.currentTimeMillis();
-        speedHandler.postDelayed(new Runnable() { // from class: id.fisbot.v69.SignalHook.3
+        speedHandler.postDelayed(new Runnable() { // from class: id.amangali.signalbungul.SignalHook.3
             @Override // java.lang.Runnable
             public void run() {
                 try {
@@ -564,7 +564,7 @@ public class SignalHook implements IXposedHookLoadPackage {
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam loadPackageParam) {
         if ("com.android.systemui".equals(loadPackageParam.packageName)) {
             try {
-                XposedHelpers.findAndHookMethod("com.android.systemui.statusbar.policy.UserInfoControllerImpl$3", loadPackageParam.classLoader, "doInBackground", new Object[]{Object[].class, new XC_MethodHook() { // from class: id.fisbot.v69.SignalHook.4
+                XposedHelpers.findAndHookMethod("com.android.systemui.statusbar.policy.UserInfoControllerImpl$3", loadPackageParam.classLoader, "doInBackground", new Object[]{Object[].class, new XC_MethodHook() { // from class: id.amangali.signalbungul.SignalHook.4
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                         try {
                             Context context = (Context) XposedHelpers.getObjectField(XposedHelpers.getSurroundingThis(methodHookParam.thisObject), "mContext");
@@ -579,7 +579,7 @@ public class SignalHook implements IXposedHookLoadPackage {
             } catch (Throwable unused) {
             }
             try {
-                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.android.systemui.statusbar.policy.Clock", loadPackageParam.classLoader), "onAttachedToWindow", new Object[]{new XC_MethodHook() { // from class: id.fisbot.v69.SignalHook.5
+                XposedHelpers.findAndHookMethod(XposedHelpers.findClass("com.android.systemui.statusbar.policy.Clock", loadPackageParam.classLoader), "onAttachedToWindow", new Object[]{new XC_MethodHook() { // from class: id.amangali.signalbungul.SignalHook.5
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                         try {
                             TextView textView = (TextView) methodHookParam.thisObject;
@@ -594,7 +594,7 @@ public class SignalHook implements IXposedHookLoadPackage {
             } catch (Throwable unused2) {
             }
             try {
-                XposedHelpers.findAndHookMethod(Resources.class, "getDrawable", new Object[]{Integer.TYPE, Resources.Theme.class, new XC_MethodHook() { // from class: id.fisbot.v69.SignalHook.6
+                XposedHelpers.findAndHookMethod(Resources.class, "getDrawable", new Object[]{Integer.TYPE, Resources.Theme.class, new XC_MethodHook() { // from class: id.amangali.signalbungul.SignalHook.6
                     protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                         try {
                             int iIntValue = ((Integer) methodHookParam.args[0]).intValue();
@@ -609,7 +609,7 @@ public class SignalHook implements IXposedHookLoadPackage {
             } catch (Throwable unused3) {
             }
             try {
-                XposedHelpers.findAndHookMethod(ImageView.class, "setImageResource", new Object[]{Integer.TYPE, new XC_MethodHook() { // from class: id.fisbot.v69.SignalHook.7
+                XposedHelpers.findAndHookMethod(ImageView.class, "setImageResource", new Object[]{Integer.TYPE, new XC_MethodHook() { // from class: id.amangali.signalbungul.SignalHook.7
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                         try {
                             ImageView imageView = (ImageView) methodHookParam.thisObject;
@@ -639,7 +639,7 @@ public class SignalHook implements IXposedHookLoadPackage {
             } catch (Throwable unused4) {
             }
             try {
-                XposedHelpers.findAndHookMethod(TextView.class, "setText", new Object[]{CharSequence.class, TextView.BufferType.class, Boolean.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: id.fisbot.v69.SignalHook.8
+                XposedHelpers.findAndHookMethod(TextView.class, "setText", new Object[]{CharSequence.class, TextView.BufferType.class, Boolean.TYPE, Integer.TYPE, new XC_MethodHook() { // from class: id.amangali.signalbungul.SignalHook.8
                     protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                         try {
                             CharSequence charSequence = (CharSequence) methodHookParam.args[0];

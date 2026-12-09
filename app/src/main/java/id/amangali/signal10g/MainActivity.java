@@ -26,7 +26,7 @@ import android.widget.Toast;
 /* JADX INFO: loaded from: classes.dex */
 public class MainActivity extends Activity {
     private TouchWizShadeHelper shadeHelper;
-    private static final String ACTION_UPDATE_CONFIG = "id.fisbot.v69.ACTION_UPDATE_CONFIG";
+    private static final String ACTION_UPDATE_CONFIG = "id.amangali.signalbungul.ACTION_UPDATE_CONFIG";
     private static final String KEY_COLOR = "custom_signal_color";
     private static final String KEY_HIDE_VOLTE = "hide_volte_icon";
     private static final String KEY_LABEL = "custom_signal_text";
@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public void notifyLiveUpdate() {
-        Intent intent = new Intent("id.fisbot.v69.ACTION_UPDATE_CONFIG");
+        Intent intent = new Intent("id.amangali.signalbungul.ACTION_UPDATE_CONFIG");
         intent.setPackage("com.android.systemui");
         sendBroadcast(intent);
     }
@@ -204,7 +204,7 @@ public class MainActivity extends Activity {
         Button buttonMakePillButton = makePillButton("↻ SystemUI", "#3A2323", "#FF8A80");
         buttonMakePillButton.setTextSize(12.5f);
         buttonMakePillButton.setPadding(26, 18, 26, 18);
-        buttonMakePillButton.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda0
+        buttonMakePillButton.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda0
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 MainActivity.this.lambda$onCreate$0(view);
@@ -222,7 +222,7 @@ public class MainActivity extends Activity {
         Button buttonMakePillButton2 = makePillButton("Signal Bungul", "#2E7D32", "#FFFFFF");
         this.tabBtnSignal = buttonMakePillButton2;
         buttonMakePillButton2.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
-        this.tabBtnSignal.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda5
+        this.tabBtnSignal.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda5
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 MainActivity.this.lambda$onCreate$1(view);
@@ -231,7 +231,7 @@ public class MainActivity extends Activity {
         Button buttonMakePillButton3 = makePillButton("Extra", "#00000000", "#B8AFA6");
         this.tabBtnExtra = buttonMakePillButton3;
         buttonMakePillButton3.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
-        this.tabBtnExtra.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda6
+        this.tabBtnExtra.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda6
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 MainActivity.this.lambda$onCreate$2(view);
@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams layoutParams2 = new LinearLayout.LayoutParams(-2, -2);
             layoutParams2.setMargins(0, 0, 12, 0);
             buttonMakePillButton4.setLayoutParams(layoutParams2);
-            buttonMakePillButton4.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda7
+            buttonMakePillButton4.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda7
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
                     MainActivity.this.lambda$onCreate$3(editText, str3, prefs, view);
@@ -293,7 +293,7 @@ public class MainActivity extends Activity {
         final SeekBar seekBar = new SeekBar(this);
         seekBar.setMax(110);
         seekBar.setProgress(Math.max(0, Math.min(110, i - 50)));
-        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { // from class: id.fisbot.v69.MainActivity.1
+        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { // from class: id.amangali.signalbungul.MainActivity.1
             @Override // android.widget.SeekBar.OnSeekBarChangeListener
             public void onStartTrackingTouch(SeekBar seekBar2) {
             }
@@ -335,7 +335,7 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams layoutParams3 = new LinearLayout.LayoutParams(0, -2, 1.0f);
             layoutParams3.setMargins(4, 0, 4, 0);
             buttonMakePillButton5.setLayoutParams(layoutParams3);
-            buttonMakePillButton5.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda8
+            buttonMakePillButton5.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda8
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view) {
                     MainActivity.this.lambda$onCreate$4(editText2, strArr4, prefs, view);
@@ -352,7 +352,7 @@ public class MainActivity extends Activity {
         linearLayoutMakeCardContainer.addView(linearLayout7);
         final String[] strArr5 = {"Gaya Font: BOLD (Tebal)", "Gaya Font: NORMAL", "Gaya Font: BOLD ITALIC (Miring)"};
         final Button buttonMakePillButton6 = makePillButton(strArr5[iArr4[0]], "#2E2924", str4);
-        buttonMakePillButton6.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda9
+        buttonMakePillButton6.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda9
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 MainActivity.this.lambda$onCreate$5(iArr4, buttonMakePillButton6, strArr5, prefs, view);
@@ -364,7 +364,7 @@ public class MainActivity extends Activity {
         checkBox.setTextColor(Color.parseColor(str4));
         checkBox.setChecked(z);
         checkBox.setPadding(8, 20, 0, 4);
-        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda10
+        checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda10
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z4) {
                 MainActivity.this.lambda$onCreate$6(prefs, compoundButton, z4);
@@ -385,7 +385,7 @@ public class MainActivity extends Activity {
         checkBox2.setText("Aktifkan monitor lalu lintas");
         checkBox2.setTextColor(Color.parseColor(str4));
         checkBox2.setChecked(z2);
-        checkBox2.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda11
+        checkBox2.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda11
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z4) {
                 MainActivity.this.lambda$onCreate$7(prefs, compoundButton, z4);
@@ -395,7 +395,7 @@ public class MainActivity extends Activity {
         linearLayoutMakeCardContainer2.addView(makeFieldLabel("Mode tampilan"));
         final String[] strArr6 = {"1 Baris Gabung (882 B/s)", "Unggah & Unduh 2 Baris (Angka / kB/s)", "Upload ↑ & Download ↓ (2 Baris)"};
         final Button buttonMakePillButton7 = makePillButton(strArr6[iArr2[0]], "#2E2924", str4);
-        buttonMakePillButton7.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda1
+        buttonMakePillButton7.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda1
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 MainActivity.this.lambda$onCreate$8(iArr2, buttonMakePillButton7, strArr6, prefs, view);
@@ -405,7 +405,7 @@ public class MainActivity extends Activity {
         linearLayoutMakeCardContainer2.addView(makeFieldLabel("Unit pengukuran lalu lintas"));
         final String[] strArr7 = {"Kilobyte per detik (kB/s)", "Kilobit per detik (kbps)"};
         final Button buttonMakePillButton8 = makePillButton(strArr7[iArr3[0]], "#2E2924", str4);
-        buttonMakePillButton8.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda2
+        buttonMakePillButton8.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda2
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 MainActivity.this.lambda$onCreate$9(iArr3, buttonMakePillButton8, strArr7, prefs, view);
@@ -417,7 +417,7 @@ public class MainActivity extends Activity {
         checkBox3.setTextColor(Color.parseColor(str4));
         checkBox3.setChecked(z3);
         checkBox3.setPadding(8, 20, 0, 8);
-        checkBox3.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda3
+        checkBox3.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda3
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
             public final void onCheckedChanged(CompoundButton compoundButton, boolean z4) {
                 MainActivity.this.lambda$onCreate$10(prefs, compoundButton, z4);
@@ -429,7 +429,7 @@ public class MainActivity extends Activity {
         final SeekBar seekBar2 = new SeekBar(this);
         seekBar2.setMax(11);
         seekBar2.setProgress(Math.max(0, Math.min(11, i2 - 7)));
-        seekBar2.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { // from class: id.fisbot.v69.MainActivity.2
+        seekBar2.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() { // from class: id.amangali.signalbungul.MainActivity.2
             @Override // android.widget.SeekBar.OnSeekBarChangeListener
             public void onStartTrackingTouch(SeekBar seekBar3) {
             }
@@ -461,7 +461,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams layoutParams4 = new LinearLayout.LayoutParams(-1, -2);
         layoutParams4.setMargins(0, 14, 0, 6);
         buttonMakePillButton9.setLayoutParams(layoutParams4);
-        buttonMakePillButton9.setOnClickListener(new View.OnClickListener() { // from class: id.fisbot.v69.MainActivity$$ExternalSyntheticLambda4
+        buttonMakePillButton9.setOnClickListener(new View.OnClickListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda4
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
                 MainActivity.this.lambda$onCreate$11(editText, editText2, prefs, seekBar, iArr4, checkBox, checkBox2, iArr2, iArr3, checkBox3, seekBar2, view);
