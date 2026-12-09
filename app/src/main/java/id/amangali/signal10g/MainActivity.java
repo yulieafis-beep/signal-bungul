@@ -564,7 +564,8 @@ private void playSlideAnimation(View view, boolean z) {
         linearLayoutMakeCardContainer3.addView(makeSubLabel("Area ini siap menampung fitur tambahan berikutnya seperti detik jam status bar, custom nama operator, atau indikator baterai."));
         linearLayout8.addView(linearLayoutMakeCardContainer3);
         this.pageExtra.addView(linearLayout8);
-        frameLayout.addView(this.pageSignal);
+        frameLayout.addView(this.pageSignal, new FrameLayout.LayoutParams(-1, -1));
+        linearLayout.addView(frameLayout);
         frameLayout.addView(this.pageExtra);
         if (shadeHelper == null) {
             shadeHelper = new TouchWizShadeHelper(this);
@@ -625,8 +626,8 @@ private void playSlideAnimation(View view, boolean z) {
             dockLabels[dIdx] = tvLbl;
         }
         linearLayout.addView(bottomNavBar);
-                switchTab(0, false);
-        setContentView(linearLayout);
+                setContentView(linearLayout);
+        switchTab(0, false);
     }
 
     /* JADX INFO: Access modifiers changed from: private */
