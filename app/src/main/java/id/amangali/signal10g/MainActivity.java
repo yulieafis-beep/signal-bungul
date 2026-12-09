@@ -25,6 +25,13 @@ import android.widget.Toast;
 
 /* JADX INFO: loaded from: classes.dex */
 public class MainActivity extends Activity {
+    private android.view.View pageFb;
+    private android.view.View pageWa;
+    private android.view.View pageYt;
+    private android.view.View pageJav;
+    private android.view.View liveApplyBtnRef;
+    private android.widget.TextView[] sixTabs = new android.widget.TextView[6];
+
     private TouchWizShadeHelper shadeHelper;
     private static final String ACTION_UPDATE_CONFIG = "id.amangali.signalbungul.ACTION_UPDATE_CONFIG";
     private static final String KEY_COLOR = "custom_signal_color";
@@ -257,7 +264,7 @@ public class MainActivity extends Activity {
         sixTabRow.setPadding(8, 6, 8, 6);
 
         String[] sixTitles = {"SIGNAL", "NETSPEED", "FB", "WA", "YT MUSIC", "JAV"};
-        final android.widget.TextView[] sixTabs = new android.widget.TextView[6];
+        sixTabs = new android.widget.TextView[6];
         for (int tIdx = 0; tIdx < 6; tIdx++) {
             final int targetIdx = tIdx;
             android.widget.TextView tvTab = new android.widget.TextView(this);
@@ -490,10 +497,10 @@ public class MainActivity extends Activity {
         this.pageExtra.addView(linearLayout8);
         frameLayout.addView(this.pageSignal);
         frameLayout.addView(this.pageExtra);
-        android.view.View pageFb = shadeHelper.createFbPage();
-        android.view.View pageWa = shadeHelper.createWaPage();
-        android.view.View pageYt = shadeHelper.createYtMusicPageWithArtBg();
-        android.view.View pageJav = shadeHelper.createJavPage();
+        pageFb = shadeHelper.createFbPage();
+        pageWa = shadeHelper.createWaPage();
+        pageYt = shadeHelper.createYtMusicPageWithArtBg();
+        pageJav = shadeHelper.createJavPage();
 
         android.view.View[] allSixPages = new android.view.View[6];
         allSixPages[0] = this.pageSignal;
@@ -522,7 +529,7 @@ public class MainActivity extends Activity {
                 MainActivity.this.lambda$onCreate$11(editText, editText2, prefs, seekBar, iArr4, checkBox, checkBox2, iArr2, iArr3, checkBox3, seekBar2, view);
             }
         });
-        final android.view.View liveApplyBtnRef = buttonMakePillButton9;
+        liveApplyBtnRef = buttonMakePillButton9;
         linearLayout.addView(buttonMakePillButton9);
         shadeHelper = new TouchWizShadeHelper(this);
         if (this.pageExtra != null) {
