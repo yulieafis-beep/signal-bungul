@@ -25,6 +25,7 @@ import android.widget.Toast;
 
 /* JADX INFO: loaded from: classes.dex */
 public class MainActivity extends Activity {
+    private android.widget.FrameLayout frameLayoutRef;
     private android.view.View pageQs;
     private android.view.View pageFb;
     private android.view.View pageWa;
@@ -179,14 +180,10 @@ public class MainActivity extends Activity {
             c.drawLine(10, 32, 54, 32, p);
             c.drawOval(new android.graphics.RectF(21, 10, 43, 54), p);
         }
-        return new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
-    }
-
-    private void switchTab(int i, boolean z) {
+        return new android.graphics.drprivate void switchTab(int i, boolean z) {
         if (i < 0) i = 0;
         if (i > 6) i = 6;
         int prev = this.currentTab;
-        if (i == prev && z) return;
         boolean forward = i > prev;
         this.currentTab = i;
 
@@ -194,12 +191,17 @@ public class MainActivity extends Activity {
             this.pageSignal, this.pageExtra, pageQs, pageFb, pageWa, pageYt, pageJav
         };
         for (int idx = 0; idx < pages.length; idx++) {
-            if (pages[idx] != null) {
+            android.view.View pView = pages[idx];
+            if (pView != null) {
+                if (pView.getParent() == null && frameLayoutRef != null) {
+                    frameLayoutRef.addView(pView, new android.widget.FrameLayout.LayoutParams(-1, -1));
+                }
                 if (idx == i) {
-                    pages[idx].setVisibility(android.view.View.VISIBLE);
-                    if (z) playSlideAnimation(pages[idx], forward);
+                    pView.setVisibility(android.view.View.VISIBLE);
+                    pView.bringToFront();
+                    if (z && idx != prev) playSlideAnimation(pView, forward);
                 } else {
-                    pages[idx].setVisibility(android.view.View.GONE);
+                    pView.setVisibility(android.view.View.GONE);
                 }
             }
         }
@@ -227,15 +229,22 @@ public class MainActivity extends Activity {
             }
         }
 
-        for (int d = 0; d < dockLabels.length; d++) {
-            boolean active = (i == d + 2);
-            if (dockLabels[d] != null) {
-                dockLabels[d].setTextColor(active
-                        ? android.graphics.Color.parseColor("#66BB6A")
-                        : android.graphics.Color.parseColor("#B8AFA6"));
+        if (dockLabels != null && dockIcons != null) {
+            for (int d = 0; d < dockLabels.length; d++) {
+                boolean active = (i == d + 2);
+                if (dockLabels[d] != null) {
+                    dockLabels[d].setTextColor(active
+                            ? android.graphics.Color.parseColor("#66BB6A")
+                            : android.graphics.Color.parseColor("#B8AFA6"));
+                }
+                if (dockIcons[d] != null) {
+                    dockIcons[d].setAlpha(active ? 1.0f : 0.78f);
+                }
             }
-            if (dockIcons[d] != null) {
-                dockIcons[d].setAlpha(active ? 1.0f : 0.78f);
+        }
+    }
+
+    ve ? 1.0f : 0.78f);
             }
         }
     }
@@ -350,6 +359,7 @@ public class MainActivity extends Activity {
         }
         linearLayout.addView(linearLayout4);
         FrameLayout frameLayout = new FrameLayout(this);
+        this.frameLayoutRef = frameLayout;
         frameLayout.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
         ScrollView scrollView = new ScrollView(this);
         this.pageSignal = scrollView;
@@ -622,6 +632,7 @@ public class MainActivity extends Activity {
             dockLabels[dIdx] = tvLbl;
         }
         linearLayout.addView(bottomNavBar);
+                switchTab(0, false);
         setContentView(linearLayout);
     }
 
