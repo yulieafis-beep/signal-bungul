@@ -1,10 +1,15 @@
 package id.amangali.signal10g;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -19,15 +24,19 @@ import android.location.LocationManager;
 import android.media.AudioManager;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
+import android.os.Bundle;
 import android.provider.Settings;
+import android.service.notification.StatusBarNotification;
+import android.text.InputType;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -39,6 +48,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 public class TouchWizShadeHelper {
@@ -53,12 +63,14 @@ public class TouchWizShadeHelper {
     private View dimView;
     private ImageView ivBanner;
     private ImageView ivProfilePic;
-    private TextView tvPageIndicator;
+    private LinearLayout notifContainer;
+    private View[] pageViews = new View[3];
+    private TextView[] tabButtons = new TextView[3];
+    private int currentPage = 0;
     private boolean isOpen = false;
     private int screenWidth;
     private int panelHeight;
     private float startY;
-    private float startTransY;
 
     public TouchWizShadeHelper(Activity activity) {
         this.activity = activity;
@@ -76,7 +88,7 @@ public class TouchWizShadeHelper {
         // 1. Konten Utama Aplikasi Asli
         rootWrapper.addView(originalContent);
 
-        // 2. Zona Sentuh Tarik di Bagian Header Atas (Top Pull Trigger)
+        // 2. Zona Sentuh Tarik di Bagian Header Atas
         View topPullZone = new View(activity);
         FrameLayout.LayoutParams triggerParams = new FrameLayout.LayoutParams(
                 (int) (screenWidth * 0.65f), dp(54));
@@ -85,62 +97,68 @@ public class TouchWizShadeHelper {
         topPullZone.setOnTouchListener((v, event) -> handlePullTouch(event, true));
         rootWrapper.addView(topPullZone);
 
-        // 3. Overlay Tirai Pull-Down (Tersembunyi di atas layar saat awal)
+        // 3. Overlay Tirai Pull-Down
         shadeOverlay = new FrameLayout(activity);
         shadeOverlay.setLayoutParams(new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         shadeOverlay.setVisibility(View.GONE);
 
         dimView = new View(activity);
-        dimView.setBackgroundColor(Color.parseColor("#B0000000"));
+        dimView.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        dimView.setBackgroundColor(Color.parseColor("#B3000000"));
         dimView.setAlpha(0f);
         dimView.setOnClickListener(v -> closeShade());
         shadeOverlay.addView(dimView);
 
+        // Panel Utama Tirai
         shadePanel = new LinearLayout(activity);
         shadePanel.setOrientation(LinearLayout.VERTICAL);
-        shadePanel.setBackgroundColor(Color.parseColor("#8A9096"));
-        FrameLayout.LayoutParams panelParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, panelHeight);
-        shadePanel.setLayoutParams(panelParams);
+        shadePanel.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, panelHeight));
         shadePanel.setTranslationY(-panelHeight);
+        shadePanel.setBackgroundColor(Color.parseColor("#1E1E1E"));
 
-        // ViewPager 2 Halaman (HorizontalScrollView Paging)
-        final HorizontalScrollView pager = new HorizontalScrollView(activity);
-        pager.setHorizontalScrollBarEnabled(false);
-        LinearLayout.LayoutParams pagerParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
-        pager.setLayoutParams(pagerParams);
+        // Wadah 3 Halaman (Tanpa Swipe, Ganti dengan Tombol Tab)
+        FrameLayout pageContainer = new FrameLayout(activity);
+        pageContainer.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        LinearLayout pagesRow = new LinearLayout(activity);
-        pagesRow.setOrientation(LinearLayout.HORIZONTAL);
-        pagesRow.addView(buildTouchWizQsPage());
-        pagesRow.addView(buildFacebookProfilePage());
-        pagesRow.addView(buildWhatsAppWidgetPage());
-        pager.addView(pagesRow);
+        pageViews[0] = buildTouchWizQsPage();
+        pageViews[1] = buildFacebookProfilePage();
+        pageViews[2] = buildWhatsAppWidgetPage();
 
-        pager.setOnTouchListener((v, event) -> {
-            if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
-                int scrollX = pager.getScrollX();
-                int targetPage = Math.max(0, Math.min(2, Math.round((float) scrollX / screenWidth)));
-                pager.smoothScrollTo(targetPage * screenWidth, 0);
-                updateIndicator(targetPage);
-                return true;
-            }
-            return false;
-        });
+        for (int i = 0; i < 3; i++) {
+            pageViews[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
+            pageContainer.addView(pageViews[i]);
+        }
+        shadePanel.addView(pageContainer);
 
-        shadePanel.addView(pager);
+        // Bar 3 Tombol Tab Halaman
+        LinearLayout tabBar = new LinearLayout(activity);
+        tabBar.setOrientation(LinearLayout.HORIZONTAL);
+        tabBar.setBackgroundColor(Color.parseColor("#181A1D"));
+        tabBar.setPadding(dp(8), dp(6), dp(8), dp(6));
 
-        // Indikator Halaman (Hal 1 / Hal 2)
-        tvPageIndicator = new TextView(activity);
-        tvPageIndicator.setText("● Hal 1: TouchWiz QS   ○ Hal 2: Profil FB  (Geser Kiri/Kanan)");
-        tvPageIndicator.setTextColor(Color.WHITE);
-        tvPageIndicator.setTextSize(11f);
-        tvPageIndicator.setGravity(Gravity.CENTER);
-        tvPageIndicator.setBackgroundColor(Color.parseColor("#2B2E31"));
-        tvPageIndicator.setPadding(0, dp(5), 0, dp(5));
-        shadePanel.addView(tvPageIndicator);
+        String[] tabTitles = {"Quick Settings", "Profil FB", "WhatsApp"};
+        for (int i = 0; i < 3; i++) {
+            final int pageIdx = i;
+            TextView btnTab = new TextView(activity);
+            btnTab.setText(tabTitles[i]);
+            btnTab.setTextSize(12f);
+            btnTab.setTypeface(Typeface.DEFAULT_BOLD);
+            btnTab.setGravity(Gravity.CENTER);
+            btnTab.setPadding(dp(6), dp(8), dp(6), dp(8));
+            LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i > 0) tp.leftMargin = dp(6);
+            btnTab.setLayoutParams(tp);
+            btnTab.setOnClickListener(v -> switchPage(pageIdx));
+            tabButtons[i] = btnTab;
+            tabBar.addView(btnTab);
+        }
+        updateTabStyles(0);
+        shadePanel.addView(tabBar);
 
         // Handle Bar Perak Khas Galaxy Young di Bagian Bawah Tirai
         shadePanel.addView(buildTouchWizBottomHandle());
@@ -148,563 +166,474 @@ public class TouchWizShadeHelper {
         shadeOverlay.addView(shadePanel);
         rootWrapper.addView(shadeOverlay);
 
+        // Daftarkan pembaruan notifikasi real-time
+        NotifListenerService.onNotifChangedListener = () -> {
+            if (activity != null && !activity.isFinishing()) {
+                activity.runOnUiThread(this::refreshRealtimeNotifications);
+            }
+        };
+
         return rootWrapper;
     }
 
-    private void updateIndicator(int page) {
-        if (tvPageIndicator == null) return;
-        if (page == 0) {
-            tvPageIndicator.setText("• Hal 1: QS   ○ Hal 2: FB   ○ Hal 3: WA  (Geser Kiri →)");
-        } else if (page == 1) {
-            tvPageIndicator.setText("○ Hal 1: QS   • Hal 2: FB   ○ Hal 3: WA  (← Geser →)");
-        } else {
-            tvPageIndicator.setText("○ Hal 1: QS   ○ Hal 2: FB   • Hal 3: WA  (← Geser Kanan)");
+    private void switchPage(int index) {
+        currentPage = index;
+        for (int i = 0; i < 3; i++) {
+            if (pageViews[i] != null) {
+                pageViews[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
+            }
+        }
+        updateTabStyles(index);
+        if (index == 0) {
+            refreshRealtimeNotifications();
         }
     }
 
-    // ==================== HALAMAN 1: QUICK SETTINGS GALAXY YOUNG ====================
+    private void updateTabStyles(int activeIdx) {
+        int[] activeColors = {
+                Color.parseColor("#2E7D32"), // Hijau TouchWiz
+                Color.parseColor("#1877F2"), // Biru Facebook
+                Color.parseColor("#128C7E")  // Hijau WhatsApp
+        };
+        for (int i = 0; i < 3; i++) {
+            if (tabButtons[i] == null) continue;
+            GradientDrawable bg = new GradientDrawable();
+            bg.setCornerRadius(dp(8));
+            if (i == activeIdx) {
+                bg.setColor(activeColors[i]);
+                tabButtons[i].setTextColor(Color.WHITE);
+            } else {
+                bg.setColor(Color.parseColor("#2B2E33"));
+                tabButtons[i].setTextColor(Color.parseColor("#B0B3B8"));
+            }
+            tabButtons[i].setBackground(bg);
+        }
+    }
+
+    // ==================== HALAMAN 1: QUICK SETTINGS & NOTIFIKASI REAL-TIME ====================
     private View buildTouchWizQsPage() {
         LinearLayout page = new LinearLayout(activity);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setLayoutParams(new LinearLayout.LayoutParams(screenWidth, ViewGroup.LayoutParams.MATCH_PARENT));
+        page.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         page.setBackgroundColor(Color.parseColor("#8A9096"));
 
-        // 1. Bar Tanggal & Status Retro Hitam
-        LinearLayout topStatus = new LinearLayout(activity);
-        topStatus.setOrientation(LinearLayout.HORIZONTAL);
-        topStatus.setBackgroundColor(Color.parseColor("#0A0A0A"));
-        topStatus.setPadding(dp(10), dp(6), dp(10), dp(6));
-        topStatus.setGravity(Gravity.CENTER_VERTICAL);
-
-        String dateStr = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
-        String timeStr = new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date());
-
-        TextView tvDate = new TextView(activity);
-        tvDate.setText(dateStr);
-        tvDate.setTextColor(Color.WHITE);
-        tvDate.setTextSize(15f);
-        tvDate.setTypeface(Typeface.DEFAULT_BOLD);
-        tvDate.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        topStatus.addView(tvDate);
-
-        TextView tvRetroClock = new TextView(activity);
-        tvRetroClock.setText("▮▮▮▯  [🔋]  " + timeStr);
-        tvRetroClock.setTextColor(Color.parseColor("#E0E0E0"));
-        tvRetroClock.setTextSize(14f);
-        tvRetroClock.setTypeface(Typeface.DEFAULT_BOLD);
-        topStatus.addView(tvRetroClock);
-
-        // Status bar palsu dihapus agar tidak bentrok dengan status bar asli sistem
-
-        // 2. Baris 5 Tombol Quick Settings TouchWiz (Wi-Fi, Bluetooth, GPS, Silent, Auto rotation)
+        // Baris 5 Tombol Quick Settings TouchWiz (dengan jarak aman status bar)
         LinearLayout qsRow = new LinearLayout(activity);
         qsRow.setOrientation(LinearLayout.HORIZONTAL);
         qsRow.setBackgroundColor(Color.parseColor("#6A7076"));
         qsRow.setPadding(dp(4), dp(36), dp(4), dp(10));
 
         qsRow.addView(createTwTile("Wi-Fi", "📶", isWifiEnabled(), v -> {
-            activity.startActivity(new Intent(Settings.Panel.ACTION_WIFI));
+            try {
+                activity.startActivity(new Intent(Settings.Panel.ACTION_WIFI));
+            } catch (Exception e) {
+                activity.startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS));
+            }
         }));
-        qsRow.addView(createTwTile("Bluetooth", "ᛒ", isBtEnabled(), v -> {
-            activity.startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
-        }));
-        qsRow.addView(createTwTile("GPS", "📡", isGpsEnabled(), v -> {
-            activity.startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS));
-        }));
-        qsRow.addView(createTwTile("Silent", "🔇", isSilentMode(), v -> {
-            toggleSilent(v);
-        }));
-        qsRow.addView(createTwTile("Auto\nrotation", "🔄", isAutoRotate(), v -> {
-            activity.startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS));
-        }));
+        qsRow.addView(createTwTile("Bluetooth", "ᛒ", isBtEnabled(), v ->
+                activity.startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS))));
+        qsRow.addView(createTwTile("GPS", "🛰️", isGpsEnabled(), v ->
+                activity.startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))));
+        qsRow.addView(createTwTile("Silent", "🔇", isSilentMode(), this::toggleSilent));
+        qsRow.addView(createTwTile("Auto\nrotation", "🔄", isAutoRotate(), v ->
+                activity.startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS))));
 
         page.addView(qsRow);
 
-        // 3. Baris Carrier / Operator (Emergency calls only / Nama Jaringan)
-        TextView tvCarrier = new TextView(activity);
-        tvCarrier.setText("Signal Bungul • TouchWiz GT-S5360 Mode");
-        tvCarrier.setTextColor(Color.WHITE);
-        tvCarrier.setTextSize(16f);
-        tvCarrier.setBackgroundColor(Color.parseColor("#9AA0A6"));
-        tvCarrier.setPadding(dp(12), dp(10), dp(12), dp(10));
-        page.addView(tvCarrier);
+        // Baris Operator / Nama Modul
+        LinearLayout carrierBar = new LinearLayout(activity);
+        carrierBar.setOrientation(LinearLayout.HORIZONTAL);
+        carrierBar.setBackgroundColor(Color.parseColor("#787E84"));
+        carrierBar.setPadding(dp(12), dp(8), dp(12), dp(8));
+        carrierBar.setGravity(Gravity.CENTER_VERTICAL);
 
-        // 4. Header "No notifications" / Log Modul
+        TextView tvCarrier = new TextView(activity);
+        tvCarrier.setText("Signal Bungul • TouchWiz Mode");
+        tvCarrier.setTextColor(Color.WHITE);
+        tvCarrier.setTextSize(14f);
+        tvCarrier.setTypeface(Typeface.DEFAULT_BOLD);
+        tvCarrier.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        carrierBar.addView(tvCarrier);
+
+        TextView btnRefreshNotif = new TextView(activity);
+        btnRefreshNotif.setText("↻ Segarkan");
+        btnRefreshNotif.setTextColor(Color.WHITE);
+        btnRefreshNotif.setTextSize(11f);
+        btnRefreshNotif.setTypeface(Typeface.DEFAULT_BOLD);
+        btnRefreshNotif.setPadding(dp(10), dp(4), dp(10), dp(4));
+        GradientDrawable refBg = new GradientDrawable();
+        refBg.setColor(Color.parseColor("#54595E"));
+        refBg.setCornerRadius(dp(6));
+        btnRefreshNotif.setBackground(refBg);
+        btnRefreshNotif.setOnClickListener(v -> refreshRealtimeNotifications());
+        carrierBar.addView(btnRefreshNotif);
+
+        page.addView(carrierBar);
+
+        // Header Notifications
         TextView tvNotifHeader = new TextView(activity);
         tvNotifHeader.setText("Notifications & Status");
-        tvNotifHeader.setTextColor(Color.parseColor("#F0F0F0"));
-        tvNotifHeader.setTextSize(13f);
+        tvNotifHeader.setTextColor(Color.parseColor("#E0E0E0"));
+        tvNotifHeader.setTextSize(12f);
         tvNotifHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        tvNotifHeader.setBackgroundColor(Color.parseColor("#54595E"));
+        tvNotifHeader.setBackgroundColor(Color.parseColor("#5C6166"));
         tvNotifHeader.setPadding(dp(12), dp(5), dp(12), dp(5));
         page.addView(tvNotifHeader);
 
-        // 5. Area Abu-abu Kosong Khas TouchWiz + Info Modul
-        TextView tvEmptyBody = new TextView(activity);
-        tvEmptyBody.setText("No notifications\n\n• Modul LSPosed: Signal Bungul Aktif\n• Target: SystemUI Status Bar\n• Geser ke kiri untuk melihat Kartu Profil FB →");
-        tvEmptyBody.setTextColor(Color.parseColor("#222528"));
-        tvEmptyBody.setTextSize(13f);
-        tvEmptyBody.setPadding(dp(14), dp(14), dp(14), dp(14));
-        tvEmptyBody.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        page.addView(tvEmptyBody);
+        // Area Scroll Daftar Notifikasi Real-Time
+        ScrollView notifScroll = new ScrollView(activity);
+        notifScroll.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        notifContainer = new LinearLayout(activity);
+        notifContainer.setOrientation(LinearLayout.VERTICAL);
+        notifContainer.setPadding(dp(10), dp(10), dp(10), dp(10));
+        notifScroll.addView(notifContainer);
+
+        page.addView(notifScroll);
+        refreshRealtimeNotifications();
         return page;
     }
 
-    private LinearLayout createTwTile(String label, String iconTxt, boolean active, View.OnClickListener onClick) {
-        LinearLayout tile = new LinearLayout(activity);
-        tile.setOrientation(LinearLayout.VERTICAL);
-        tile.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(74), 1f);
-        lp.setMargins(dp(2), 0, dp(2), 0);
-        tile.setLayoutParams(lp);
-        tile.setBackgroundColor(Color.parseColor("#5C6268"));
-        tile.setPadding(dp(2), dp(4), dp(2), dp(4));
+    private void refreshRealtimeNotifications() {
+        if (notifContainer == null) return;
+        notifContainer.removeAllViews();
 
-        TextView iconBox = new TextView(activity);
-        iconBox.setText(iconTxt);
-        iconBox.setTextColor(Color.WHITE);
-        iconBox.setTextSize(18f);
-        iconBox.setGravity(Gravity.CENTER);
-        iconBox.setLayoutParams(new LinearLayout.LayoutParams(dp(42), dp(38)));
-        applyTwGlossyBg(iconBox, active);
-        tile.addView(iconBox);
+        if (!NotifListenerService.isPermissionGranted(activity)) {
+            LinearLayout permBox = new LinearLayout(activity);
+            permBox.setOrientation(LinearLayout.VERTICAL);
+            permBox.setPadding(dp(14), dp(14), dp(14), dp(14));
+            GradientDrawable pBg = new GradientDrawable();
+            pBg.setColor(Color.parseColor("#2B2E33"));
+            pBg.setCornerRadius(dp(10));
+            permBox.setBackground(pBg);
 
-        TextView tvLabel = new TextView(activity);
-        tvLabel.setText(label);
-        tvLabel.setTextColor(active ? Color.WHITE : Color.parseColor("#D0D4D8"));
-        tvLabel.setTextSize(10.5f);
-        tvLabel.setGravity(Gravity.CENTER);
-        tvLabel.setMaxLines(2);
-        tvLabel.setPadding(0, dp(3), 0, 0);
-        tile.addView(tvLabel);
+            TextView tvInfo = new TextView(activity);
+            tvInfo.setText("Izin Akses Notifikasi belum aktif.\nAktifkan agar notifikasi WA, FB, dan sistem tampil real-time di sini:");
+            tvInfo.setTextColor(Color.WHITE);
+            tvInfo.setTextSize(13f);
+            permBox.addView(tvInfo);
 
-        tile.setTag(iconBox);
-        tile.setOnClickListener(onClick);
-        return tile;
+            TextView btnGrant = new TextView(activity);
+            btnGrant.setText("Aktifkan Akses Notifikasi ⚙");
+            btnGrant.setTextColor(Color.BLACK);
+            btnGrant.setTextSize(13f);
+            btnGrant.setTypeface(Typeface.DEFAULT_BOLD);
+            btnGrant.setGravity(Gravity.CENTER);
+            btnGrant.setPadding(dp(12), dp(10), dp(12), dp(10));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bp.topMargin = dp(10);
+            btnGrant.setLayoutParams(bp);
+            GradientDrawable bBg = new GradientDrawable();
+            bBg.setColor(Color.parseColor("#FFCA28"));
+            bBg.setCornerRadius(dp(8));
+            btnGrant.setBackground(bBg);
+            btnGrant.setOnClickListener(v -> {
+                try {
+                    activity.startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                } catch (Exception e) {
+                    Toast.makeText(activity, "Buka Pengaturan > Akses Notifikasi", Toast.LENGTH_LONG).show();
+                }
+            });
+            permBox.addView(btnGrant);
+            notifContainer.addView(permBox);
+            return;
+        }
+
+        List<StatusBarNotification> list = NotifListenerService.getCurrentNotifications();
+        if (list.isEmpty()) {
+            TextView tvEmpty = new TextView(activity);
+            tvEmpty.setText("Tidak ada notifikasi aktif saat ini.");
+            tvEmpty.setTextColor(Color.parseColor("#1E1E1E"));
+            tvEmpty.setTextSize(14f);
+            tvEmpty.setTypeface(Typeface.DEFAULT_BOLD);
+            tvEmpty.setPadding(dp(6), dp(8), dp(6), dp(8));
+            notifContainer.addView(tvEmpty);
+            return;
+        }
+
+        PackageManager pm = activity.getPackageManager();
+        SimpleDateFormat timeFmt = new SimpleDateFormat("HH:mm", Locale.getDefault());
+
+        for (StatusBarNotification sbn : list) {
+            Notification n = sbn.getNotification();
+            Bundle extras = n.extras;
+            CharSequence titleCs = extras != null ? extras.getCharSequence(Notification.EXTRA_TITLE) : null;
+            CharSequence textCs = extras != null ? extras.getCharSequence(Notification.EXTRA_TEXT) : null;
+            String title = titleCs != null ? titleCs.toString() : "";
+            String body = textCs != null ? textCs.toString() : "";
+
+            String appName = sbn.getPackageName();
+            try {
+                ApplicationInfo ai = pm.getApplicationInfo(appName, 0);
+                appName = pm.getApplicationLabel(ai).toString();
+            } catch (Exception ignored) {
+            }
+
+            LinearLayout item = new LinearLayout(activity);
+            item.setOrientation(LinearLayout.VERTICAL);
+            item.setPadding(dp(12), dp(10), dp(12), dp(10));
+            LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            ip.bottomMargin = dp(8);
+            item.setLayoutParams(ip);
+
+            GradientDrawable itemBg = new GradientDrawable();
+            itemBg.setColor(Color.parseColor("#F5F6F7"));
+            itemBg.setCornerRadius(dp(10));
+            item.setBackground(itemBg);
+
+            LinearLayout topRow = new LinearLayout(activity);
+            topRow.setOrientation(LinearLayout.HORIZONTAL);
+
+            TextView tvApp = new TextView(activity);
+            tvApp.setText(appName);
+            tvApp.setTextColor(Color.parseColor("#128C7E"));
+            tvApp.setTextSize(11f);
+            tvApp.setTypeface(Typeface.DEFAULT_BOLD);
+            tvApp.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            topRow.addView(tvApp);
+
+            TextView tvTime = new TextView(activity);
+            tvTime.setText(timeFmt.format(new Date(sbn.getPostTime())));
+            tvTime.setTextColor(Color.parseColor("#667781"));
+            tvTime.setTextSize(11f);
+            topRow.addView(tvTime);
+
+            item.addView(topRow);
+
+            if (!TextUtils.isEmpty(title)) {
+                TextView tvT = new TextView(activity);
+                tvT.setText(title);
+                tvT.setTextColor(Color.parseColor("#111B21"));
+                tvT.setTextSize(14f);
+                tvT.setTypeface(Typeface.DEFAULT_BOLD);
+                tvT.setMaxLines(1);
+                tvT.setEllipsize(TextUtils.TruncateAt.END);
+                item.addView(tvT);
+            }
+
+            if (!TextUtils.isEmpty(body)) {
+                TextView tvB = new TextView(activity);
+                tvB.setText(body);
+                tvB.setTextColor(Color.parseColor("#3B4A54"));
+                tvB.setTextSize(13f);
+                tvB.setMaxLines(2);
+                tvB.setEllipsize(TextUtils.TruncateAt.END);
+                item.addView(tvB);
+            }
+
+            item.setOnClickListener(v -> {
+                try {
+                    if (n.contentIntent != null) {
+                        n.contentIntent.send();
+                        closeShade();
+                    } else {
+                        Intent launch = pm.getLaunchIntentForPackage(sbn.getPackageName());
+                        if (launch != null) {
+                            activity.startActivity(launch);
+                            closeShade();
+                        }
+                    }
+                } catch (PendingIntent.CanceledException ignored) {
+                }
+            });
+
+            notifContainer.addView(item);
+        }
     }
 
-    private void applyTwGlossyBg(View v, boolean active) {
-        GradientDrawable gd = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                active
-                        ? new int[]{Color.parseColor("#8CE02C"), Color.parseColor("#47A808")}
-                        : new int[]{Color.parseColor("#9DA3A8"), Color.parseColor("#6D7378")}
-        );
-        gd.setCornerRadius(dp(5));
-        gd.setStroke(dp(1), active ? Color.parseColor("#B5F556") : Color.parseColor("#484C50"));
-        v.setBackground(gd);
-    }
-
-    // ==================== HALAMAN 2: LAYOUT PROFIL FACEBOOK ====================
+    // ==================== HALAMAN 2: KARTU PROFIL FACEBOOK ====================
     private View buildFacebookProfilePage() {
-        ScrollView fbScroll = new ScrollView(activity);
-        fbScroll.setLayoutParams(new LinearLayout.LayoutParams(screenWidth, ViewGroup.LayoutParams.MATCH_PARENT));
-        fbScroll.setBackgroundColor(Color.WHITE);
+        SharedPreferences prefs = activity.getSharedPreferences(PREFS_FB, Context.MODE_PRIVATE);
 
-        LinearLayout fbRoot = new LinearLayout(activity);
-        fbRoot.setOrientation(LinearLayout.VERTICAL);
-        fbRoot.setBackgroundColor(Color.WHITE);
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        scroll.setBackgroundColor(Color.WHITE);
 
-        // Header Atas FB (Banner + PP Overlap)
-        FrameLayout headerFrame = new FrameLayout(activity);
-        headerFrame.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(225)));
+        LinearLayout container = new LinearLayout(activity);
+        container.setOrientation(LinearLayout.VERTICAL);
 
-        // Banner Sampul (Klik untuk ganti gambar)
+        FrameLayout headerStack = new FrameLayout(activity);
+        headerStack.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(235)));
+
         ivBanner = new ImageView(activity);
-        ivBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        ivBanner.setBackgroundColor(Color.parseColor("#8E9297"));
         ivBanner.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(165)));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(180)));
+        ivBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        ivBanner.setBackgroundColor(Color.parseColor("#1B4F72"));
         loadSavedImage(ivBanner, "fb_banner.png", false);
         ivBanner.setOnClickListener(v -> pickImage(REQ_PICK_BANNER));
-        headerFrame.addView(ivBanner);
+        headerStack.addView(ivBanner);
 
-        // Tombol Kamera Kecil di Pojok Kanan Banner
-        TextView btnCamBanner = new TextView(activity);
-        btnCamBanner.setText("📷 Ganti Sampul");
-        btnCamBanner.setTextColor(Color.BLACK);
-        btnCamBanner.setTextSize(10f);
-        btnCamBanner.setPadding(dp(8), dp(4), dp(8), dp(4));
-        GradientDrawable camBg = new GradientDrawable();
-        camBg.setColor(Color.parseColor("#E4E6EB"));
-        camBg.setCornerRadius(dp(12));
-        btnCamBanner.setBackground(camBg);
-        FrameLayout.LayoutParams camBannerLp = new FrameLayout.LayoutParams(
+        TextView btnBannerHint = new TextView(activity);
+        btnBannerHint.setText("📷 Ganti Sampul");
+        btnBannerHint.setTextColor(Color.WHITE);
+        btnBannerHint.setTextSize(11f);
+        btnBannerHint.setTypeface(Typeface.DEFAULT_BOLD);
+        btnBannerHint.setPadding(dp(10), dp(5), dp(10), dp(5));
+        GradientDrawable hintBg = new GradientDrawable();
+        hintBg.setColor(Color.parseColor("#99000000"));
+        hintBg.setCornerRadius(dp(14));
+        btnBannerHint.setBackground(hintBg);
+        FrameLayout.LayoutParams hintParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        camBannerLp.gravity = Gravity.TOP | Gravity.END;
-        camBannerLp.setMargins(0, dp(10), dp(10), 0);
-        btnCamBanner.setLayoutParams(camBannerLp);
-        btnCamBanner.setOnClickListener(v -> pickImage(REQ_PICK_BANNER));
-        headerFrame.addView(btnCamBanner);
-
-        // Lingkaran Foto Profil (Klik untuk ganti PP)
-        FrameLayout ppContainer = new FrameLayout(activity);
-        FrameLayout.LayoutParams ppLp = new FrameLayout.LayoutParams(dp(116), dp(116));
-        ppLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        ppContainer.setLayoutParams(ppLp);
-
-        GradientDrawable ppRing = new GradientDrawable();
-        ppRing.setShape(GradientDrawable.OVAL);
-        ppRing.setColor(Color.parseColor("#242526"));
-        ppRing.setStroke(dp(4), Color.WHITE);
-        ppContainer.setBackground(ppRing);
-        ppContainer.setPadding(dp(4), dp(4), dp(4), dp(4));
+        hintParams.gravity = Gravity.TOP | Gravity.END;
+        hintParams.topMargin = dp(36);
+        hintParams.rightMargin = dp(12);
+        btnBannerHint.setLayoutParams(hintParams);
+        btnBannerHint.setOnClickListener(v -> pickImage(REQ_PICK_BANNER));
+        headerStack.addView(btnBannerHint);
 
         ivProfilePic = new ImageView(activity);
+        FrameLayout.LayoutParams ppParams = new FrameLayout.LayoutParams(dp(116), dp(116));
+        ppParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        ivProfilePic.setLayoutParams(ppParams);
         ivProfilePic.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        ivProfilePic.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        GradientDrawable ppRing = new GradientDrawable();
+        ppRing.setShape(GradientDrawable.OVAL);
+        ppRing.setColor(Color.parseColor("#D0D3D4"));
+        ppRing.setStroke(dp(4), Color.WHITE);
+        ivProfilePic.setBackground(ppRing);
         loadSavedImage(ivProfilePic, "fb_pp.png", true);
-        ppContainer.addView(ivProfilePic);
+        ivProfilePic.setOnClickListener(v -> pickImage(REQ_PICK_PP));
+        headerStack.addView(ivProfilePic);
 
-        ppContainer.setOnClickListener(v -> pickImage(REQ_PICK_PP));
-        headerFrame.addView(ppContainer);
-
-        // Gelembung "Suasana saat ini..."
-        TextView tvMood = new TextView(activity);
-        tvMood.setText("Suasana saat ini...");
-        tvMood.setTextColor(Color.parseColor("#65676B"));
-        tvMood.setTextSize(10.5f);
-        tvMood.setPadding(dp(10), dp(4), dp(10), dp(4));
-        GradientDrawable moodBg = new GradientDrawable();
-        moodBg.setColor(Color.WHITE);
-        moodBg.setCornerRadius(dp(14));
-        moodBg.setStroke(dp(1), Color.parseColor("#DADDE1"));
-        tvMood.setBackground(moodBg);
-        FrameLayout.LayoutParams moodLp = new FrameLayout.LayoutParams(
+        TextView tvBubble = new TextView(activity);
+        tvBubble.setText(prefs.getString("fb_mood", "Suasana saat ini..."));
+        tvBubble.setTextColor(Color.parseColor("#65676B"));
+        tvBubble.setTextSize(11f);
+        tvBubble.setPadding(dp(12), dp(6), dp(12), dp(6));
+        GradientDrawable bubbleBg = new GradientDrawable();
+        bubbleBg.setColor(Color.WHITE);
+        bubbleBg.setCornerRadius(dp(16));
+        bubbleBg.setStroke(dp(1), Color.parseColor("#E4E6EB"));
+        tvBubble.setBackground(bubbleBg);
+        FrameLayout.LayoutParams bubbleParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        moodLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        moodLp.setMargins(0, dp(88), 0, 0);
-        tvMood.setLayoutParams(moodLp);
-        headerFrame.addView(tvMood);
+        bubbleParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        bubbleParams.bottomMargin = dp(104);
+        tvBubble.setLayoutParams(bubbleParams);
+        headerStack.addView(tvBubble);
 
-        fbRoot.addView(headerFrame);
+        container.addView(headerStack);
 
-        // Nama Akun FB (Klik langsung buka App Facebook)
-        TextView tvFbName = new TextView(activity);
-        tvFbName.setText("Sedang Mengetik");
-        tvFbName.setTextColor(Color.parseColor("#050505"));
-        tvFbName.setTextSize(21f);
-        tvFbName.setTypeface(Typeface.DEFAULT_BOLD);
-        tvFbName.setGravity(Gravity.CENTER);
-        tvFbName.setPadding(dp(16), dp(6), dp(16), dp(2));
-        tvFbName.setOnClickListener(v -> openFacebookApp());
-        fbRoot.addView(tvFbName);
+        TextView tvName = new TextView(activity);
+        tvName.setText(prefs.getString("fb_name", "Sedang Mengetik"));
+        tvName.setTextColor(Color.parseColor("#050505"));
+        tvName.setTextSize(22f);
+        tvName.setTypeface(Typeface.DEFAULT_BOLD);
+        tvName.setGravity(Gravity.CENTER);
+        tvName.setPadding(dp(16), dp(8), dp(16), dp(2));
+        tvName.setOnClickListener(v -> openFacebookApp());
+        container.addView(tvName);
 
         TextView tvFriends = new TextView(activity);
         tvFriends.setText("788 teman  •  Ketuk nama untuk buka Facebook ↗");
         tvFriends.setTextColor(Color.parseColor("#65676B"));
-        tvFriends.setTextSize(12.5f);
-        tvFriends.setTypeface(Typeface.DEFAULT_BOLD);
+        tvFriends.setTextSize(13f);
         tvFriends.setGravity(Gravity.CENTER);
-        tvFriends.setPadding(dp(16), 0, dp(16), dp(10));
+        tvFriends.setPadding(dp(16), 0, dp(16), dp(12));
         tvFriends.setOnClickListener(v -> openFacebookApp());
-        fbRoot.addView(tvFriends);
+        container.addView(tvFriends);
 
-        // Baris Tombol "Tambahkan ke cerita" & "Edit profil"
-        LinearLayout btnRow = new LinearLayout(activity);
-        btnRow.setOrientation(LinearLayout.HORIZONTAL);
-        btnRow.setPadding(dp(14), dp(4), dp(14), dp(10));
+        LinearLayout actionRow = new LinearLayout(activity);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        actionRow.setPadding(dp(16), 0, dp(16), dp(14));
 
         TextView btnStory = new TextView(activity);
         btnStory.setText("+ Tambahkan ke cerita");
         btnStory.setTextColor(Color.WHITE);
-        btnStory.setTextSize(12.5f);
+        btnStory.setTextSize(13f);
         btnStory.setTypeface(Typeface.DEFAULT_BOLD);
         btnStory.setGravity(Gravity.CENTER);
-        btnStory.setPadding(dp(8), dp(8), dp(8), dp(8));
-        GradientDrawable blueBtn = new GradientDrawable();
-        blueBtn.setColor(Color.parseColor("#0866FF"));
-        blueBtn.setCornerRadius(dp(6));
-        btnStory.setBackground(blueBtn);
-        LinearLayout.LayoutParams b1Lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.15f);
-        b1Lp.setMargins(0, 0, dp(6), 0);
-        btnStory.setLayoutParams(b1Lp);
+        btnStory.setPadding(dp(10), dp(10), dp(10), dp(10));
+        LinearLayout.LayoutParams b1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        b1.rightMargin = dp(8);
+        btnStory.setLayoutParams(b1);
+        GradientDrawable bgBlue = new GradientDrawable();
+        bgBlue.setColor(Color.parseColor("#1877F2"));
+        bgBlue.setCornerRadius(dp(8));
+        btnStory.setBackground(bgBlue);
         btnStory.setOnClickListener(v -> openFacebookApp());
-        btnRow.addView(btnStory);
+        actionRow.addView(btnStory);
 
         TextView btnEdit = new TextView(activity);
         btnEdit.setText("✎ Edit profil");
         btnEdit.setTextColor(Color.parseColor("#050505"));
-        btnEdit.setTextSize(12.5f);
+        btnEdit.setTextSize(13f);
         btnEdit.setTypeface(Typeface.DEFAULT_BOLD);
         btnEdit.setGravity(Gravity.CENTER);
-        btnEdit.setPadding(dp(8), dp(8), dp(8), dp(8));
-        GradientDrawable grayBtn = new GradientDrawable();
-        grayBtn.setColor(Color.parseColor("#E4E6EB"));
-        grayBtn.setCornerRadius(dp(6));
-        btnEdit.setBackground(grayBtn);
-        btnEdit.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.85f));
-        btnEdit.setOnClickListener(v -> pickImage(REQ_PICK_PP));
-        btnRow.addView(btnEdit);
+        btnEdit.setPadding(dp(10), dp(10), dp(10), dp(10));
+        btnEdit.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        GradientDrawable bgGray = new GradientDrawable();
+        bgGray.setColor(Color.parseColor("#E4E6EB"));
+        bgGray.setCornerRadius(dp(8));
+        btnEdit.setBackground(bgGray);
+        btnEdit.setOnClickListener(v -> openFacebookApp());
+        actionRow.addView(btnEdit);
 
-        fbRoot.addView(btnRow);
+        container.addView(actionRow);
 
-        // Info Profil Terkunci
-        TextView tvLock = new TextView(activity);
-        tvLock.setText("🛡️  Anda mengunci profil Anda");
-        tvLock.setTextColor(Color.parseColor("#050505"));
-        tvLock.setTextSize(13f);
-        tvLock.setTypeface(Typeface.DEFAULT_BOLD);
-        tvLock.setPadding(dp(16), dp(6), dp(16), dp(10));
-        fbRoot.addView(tvLock);
+        LinearLayout infoList = new LinearLayout(activity);
+        infoList.setOrientation(LinearLayout.VERTICAL);
+        infoList.setPadding(dp(18), dp(4), dp(18), dp(20));
 
-        // Bagian Sekilas
-        TextView tvSekilasTitle = new TextView(activity);
-        tvSekilasTitle.setText("Sekilas");
-        tvSekilasTitle.setTextColor(Color.parseColor("#050505"));
-        tvSekilasTitle.setTextSize(15f);
-        tvSekilasTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        tvSekilasTitle.setPadding(dp(16), dp(6), dp(16), dp(6));
-        fbRoot.addView(tvSekilasTitle);
+        addFbInfoRow(infoList, "🛡️", "Anda mengunci profil Anda", true);
 
-        String[] bioItems = new String[]{
-                "📍  Tinggal di Satui, Kalimantan Selatan, Indonesia",
-                "🏠  Dari Satui, Kalimantan Selatan, Indonesia",
-                "💕  Menikah dengan Yuliana",
-                "👨‍👩‍👧‍👦  7 anggota keluarga",
-                "💬  Berbicara Bahasa Banjar dan Bahasa Indonesia"
-        };
-        for (String item : bioItems) {
-            TextView tvBio = new TextView(activity);
-            tvBio.setText(item);
-            tvBio.setTextColor(Color.parseColor("#050505"));
-            tvBio.setTextSize(13f);
-            tvBio.setPadding(dp(16), dp(4), dp(16), dp(4));
-            fbRoot.addView(tvBio);
-        }
+        TextView tvDetailHeader = new TextView(activity);
+        tvDetailHeader.setText("Sekilas");
+        tvDetailHeader.setTextColor(Color.parseColor("#050505"));
+        tvDetailHeader.setTextSize(16f);
+        tvDetailHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        tvDetailHeader.setPadding(0, dp(10), 0, dp(8));
+        infoList.addView(tvDetailHeader);
 
-        View bottomSpacer = new View(activity);
-        bottomSpacer.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(20)));
-        fbRoot.addView(bottomSpacer);
+        addFbInfoRow(infoList, "📍", "Tinggal di Satui, Kalimantan Selatan, Indonesia", false);
+        addFbInfoRow(infoList, "🏠", "Dari Satui, Kalimantan Selatan, Indonesia", false);
+        addFbInfoRow(infoList, "💞", "Menikah dengan Yuliana", false);
+        addFbInfoRow(infoList, "👥", "7 anggota keluarga", false);
+        addFbInfoRow(infoList, "💬", "Berbicara Bahasa Banjar dan Bahasa Indonesia", false);
 
-        fbScroll.addView(fbRoot);
-        return fbScroll;
+        container.addView(infoList);
+        scroll.addView(container);
+        return scroll;
     }
 
-    // ==================== HANDLE BAR PERAK TOUCHWIZ ====================
-    private View buildTouchWizBottomHandle() {
-        LinearLayout handle = new LinearLayout(activity);
-        handle.setOrientation(LinearLayout.VERTICAL);
-        handle.setGravity(Gravity.CENTER);
-        handle.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(28)));
+    private void addFbInfoRow(LinearLayout parent, String icon, String text, boolean bold) {
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dp(6), 0, dp(6));
+        row.setGravity(Gravity.CENTER_VERTICAL);
 
-        GradientDrawable silverGrad = new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#E8ECEF"), Color.parseColor("#A4AAB0")}
-        );
-        handle.setBackground(silverGrad);
+        TextView tvIcon = new TextView(activity);
+        tvIcon.setText(icon);
+        tvIcon.setTextSize(15f);
+        tvIcon.setPadding(0, 0, dp(10), 0);
+        row.addView(tvIcon);
 
-        TextView grip = new TextView(activity);
-        grip.setText("≡");
-        grip.setTextColor(Color.parseColor("#5A6066"));
-        grip.setTextSize(18f);
-        grip.setGravity(Gravity.CENTER);
-        handle.addView(grip);
+        TextView tvText = new TextView(activity);
+        tvText.setText(text);
+        tvText.setTextColor(Color.parseColor("#050505"));
+        tvText.setTextSize(14f);
+        if (bold) tvText.setTypeface(Typeface.DEFAULT_BOLD);
+        row.addView(tvText);
 
-        handle.setOnTouchListener((v, event) -> handlePullTouch(event, false));
-        handle.setOnClickListener(v -> closeShade());
-        return handle;
-    }
-
-    // ==================== GESTUR TARIK & ANIMASI ====================
-    private boolean handlePullTouch(MotionEvent event, boolean openingFromTop) {
-        switch (event.getAction()) {
-            case MotionEvent.ACTION_DOWN:
-                startY = event.getRawY();
-                if (openingFromTop && !isOpen) {
-                    shadeOverlay.setVisibility(View.VISIBLE);
-                    shadePanel.setTranslationY(-panelHeight);
-                }
-                startTransY = shadePanel.getTranslationY();
-                return true;
-
-            case MotionEvent.ACTION_MOVE:
-                float dy = event.getRawY() - startY;
-                float newY = Math.max(-panelHeight, Math.min(0f, startTransY + dy));
-                shadePanel.setTranslationY(newY);
-                float progress = 1f - (Math.abs(newY) / panelHeight);
-                dimView.setAlpha(progress);
-                return true;
-
-            case MotionEvent.ACTION_UP:
-            case MotionEvent.ACTION_CANCEL:
-                float currentY = shadePanel.getTranslationY();
-                if (openingFromTop) {
-                    if (currentY > -panelHeight * 0.85f) {
-                        openShade();
-                    } else {
-                        closeShade();
-                    }
-                } else {
-                    if (currentY < -panelHeight * 0.15f) {
-                        closeShade();
-                    } else {
-                        openShade();
-                    }
-                }
-                return true;
-        }
-        return false;
-    }
-
-    public void openShade() {
-        isOpen = true;
-        shadeOverlay.setVisibility(View.VISIBLE);
-        shadePanel.animate().translationY(0f).setDuration(260)
-                .setInterpolator(new DecelerateInterpolator()).start();
-        dimView.animate().alpha(1f).setDuration(260).start();
-    }
-
-    public void closeShade() {
-        isOpen = false;
-        shadePanel.animate().translationY(-panelHeight).setDuration(230)
-                .setInterpolator(new DecelerateInterpolator())
-                .withEndAction(() -> shadeOverlay.setVisibility(View.GONE)).start();
-        dimView.animate().alpha(0f).setDuration(230).start();
-    }
-
-    // ==================== AKSI FACEBOOK & PILIH GAMBAR GALERI ====================
-    private void openFacebookApp() {
-        try {
-            Intent fbIntent = activity.getPackageManager().getLaunchIntentForPackage("com.facebook.katana");
-            if (fbIntent != null) {
-                activity.startActivity(fbIntent);
-            } else {
-                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.facebook.com/")));
-            }
-        } catch (Exception e) {
-            Toast.makeText(activity, "Membuka Facebook...", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void pickImage(int reqCode) {
-        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("image/*");
-        activity.startActivityForResult(Intent.createChooser(intent, "Pilih Gambar"), reqCode);
-    }
-
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
-        if (requestCode == REQ_PICK_BANNER) {
-            saveAndDisplayImage(data.getData(), "fb_banner.png", ivBanner, false);
-        } else if (requestCode == REQ_PICK_PP) {
-            saveAndDisplayImage(data.getData(), "fb_pp.png", ivProfilePic, true);
-        }
-    }
-
-    private void saveAndDisplayImage(Uri uri, String fileName, ImageView target, boolean circular) {
-        try (InputStream in = activity.getContentResolver().openInputStream(uri)) {
-            Bitmap bmp = BitmapFactory.decodeStream(in);
-            if (bmp == null) return;
-            File outFile = new File(activity.getFilesDir(), fileName);
-            try (FileOutputStream out = new FileOutputStream(outFile)) {
-                bmp.compress(Bitmap.CompressFormat.PNG, 95, out);
-            }
-            if (target != null) {
-                target.setImageBitmap(circular ? toCircleBitmap(bmp) : bmp);
-            }
-            Toast.makeText(activity, "Gambar berhasil diperbarui!", Toast.LENGTH_SHORT).show();
-        } catch (Exception e) {
-            Toast.makeText(activity, "Gagal memuat gambar", Toast.LENGTH_SHORT).show();
-        }
-    }
-
-    private void loadSavedImage(ImageView target, String fileName, boolean circular) {
-        File f = new File(activity.getFilesDir(), fileName);
-        if (f.exists()) {
-            Bitmap bmp = BitmapFactory.decodeFile(f.getAbsolutePath());
-            if (bmp != null) {
-                target.setImageBitmap(circular ? toCircleBitmap(bmp) : bmp);
-            }
-        }
-    }
-
-    private Bitmap toCircleBitmap(Bitmap src) {
-        int size = Math.min(src.getWidth(), src.getHeight());
-        Bitmap cropped = Bitmap.createBitmap(src, (src.getWidth() - size) / 2, (src.getHeight() - size) / 2, size, size);
-        Bitmap output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(output);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        Rect rect = new Rect(0, 0, size, size);
-        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint);
-        paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
-        canvas.drawBitmap(cropped, rect, rect, paint);
-        return output;
-    }
-
-    // ==================== CEK STATUS TOGGLE TOUCHWIZ ====================
-    private boolean isWifiEnabled() {
-        try {
-            WifiManager wm = (WifiManager) activity.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
-            return wm != null && wm.isWifiEnabled();
-        } catch (Exception e) {
-            return true;
-        }
-    }
-
-    private boolean isBtEnabled() {
-        try {
-            BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
-            return ba != null && ba.isEnabled();
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private boolean isGpsEnabled() {
-        try {
-            LocationManager lm = (LocationManager) activity.getSystemService(Context.LOCATION_SERVICE);
-            return lm != null && lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
-        } catch (Exception e) {
-            return true;
-        }
-    }
-
-    private boolean isSilentMode() {
-        try {
-            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-            return am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private boolean isAutoRotate() {
-        try {
-            return Settings.System.getInt(activity.getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) == 1;
-        } catch (Exception e) {
-            return true;
-        }
-    }
-
-    private void toggleSilent(View tile) {
-        try {
-            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) {
-                boolean nowSilent = am.getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
-                am.setRingerMode(nowSilent ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_NORMAL);
-                if (tile.getTag() instanceof View) {
-                    applyTwGlossyBg((View) tile.getTag(), nowSilent);
-                }
-            }
-        } catch (Exception e) {
-            activity.startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
-        }
+        parent.addView(row);
     }
 
     // ==================== HALAMAN 3: WIDGET WHATSAPP INTERAKTIF ====================
     private View buildWhatsAppWidgetPage() {
-        android.content.SharedPreferences waPrefs = activity.getSharedPreferences("wa_widget_prefs", android.content.Context.MODE_PRIVATE);
+        SharedPreferences waPrefs = activity.getSharedPreferences("wa_widget_prefs", Context.MODE_PRIVATE);
 
         LinearLayout page = new LinearLayout(activity);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setLayoutParams(new LinearLayout.LayoutParams(screenWidth, ViewGroup.LayoutParams.MATCH_PARENT));
+        page.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         page.setBackgroundColor(Color.parseColor("#ECE5DD"));
 
         LinearLayout header = new LinearLayout(activity);
@@ -731,18 +660,7 @@ public class TouchWizShadeHelper {
         btnBg.setColor(Color.parseColor("#128C7E"));
         btnBg.setCornerRadius(dp(16));
         btnOpenApp.setBackground(btnBg);
-        btnOpenApp.setOnClickListener(v -> {
-            try {
-                Intent launch = activity.getPackageManager().getLaunchIntentForPackage("com.whatsapp");
-                if (launch != null) {
-                    activity.startActivity(launch);
-                } else {
-                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/")));
-                }
-            } catch (Exception e) {
-                Toast.makeText(activity, "WhatsApp tidak ditemukan", Toast.LENGTH_SHORT).show();
-            }
-        });
+        btnOpenApp.setOnClickListener(v -> openWhatsAppDirect());
         header.addView(btnOpenApp);
         page.addView(header);
 
@@ -822,33 +740,28 @@ public class TouchWizShadeHelper {
             card.setOnClickListener(v -> {
                 String targetNum = waPrefs.getString("num_" + idx, defNums[idx]).replaceAll("[^0-9]", "");
                 String targetMsg = waPrefs.getString("msg_" + idx, defMsgs[idx]);
-                try {
-                    String url = "https://api.whatsapp.com/send?phone=" + targetNum + "&text=" + Uri.encode(targetMsg);
-                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-                } catch (Exception e) {
-                    Toast.makeText(activity, "Gagal membuka chat WhatsApp", Toast.LENGTH_SHORT).show();
-                }
+                openWhatsAppChat(targetNum, targetMsg);
             });
 
             card.setOnLongClickListener(v -> {
-                android.app.AlertDialog.Builder dlg = new android.app.AlertDialog.Builder(activity);
+                AlertDialog.Builder dlg = new AlertDialog.Builder(activity);
                 dlg.setTitle("Edit Pintasan WhatsApp #" + (idx + 1));
                 LinearLayout box = new LinearLayout(activity);
                 box.setOrientation(LinearLayout.VERTICAL);
                 box.setPadding(dp(20), dp(10), dp(20), dp(10));
 
-                android.widget.EditText etName = new android.widget.EditText(activity);
+                EditText etName = new EditText(activity);
                 etName.setHint("Nama Kontak");
                 etName.setText(waPrefs.getString("name_" + idx, defNames[idx]));
                 box.addView(etName);
 
-                android.widget.EditText etNum = new android.widget.EditText(activity);
+                EditText etNum = new EditText(activity);
                 etNum.setHint("Nomor WA (awal 62, cth: 628123456789)");
-                etNum.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+                etNum.setInputType(InputType.TYPE_CLASS_PHONE);
                 etNum.setText(waPrefs.getString("num_" + idx, defNums[idx]));
                 box.addView(etNum);
 
-                android.widget.EditText etMsg = new android.widget.EditText(activity);
+                EditText etMsg = new EditText(activity);
                 etMsg.setHint("Pesan Otomatis (opsional)");
                 etMsg.setText(waPrefs.getString("msg_" + idx, defMsgs[idx]));
                 box.addView(etMsg);
@@ -888,13 +801,13 @@ public class TouchWizShadeHelper {
         dirBg.setCornerRadius(dp(12));
         directBox.setBackground(dirBg);
 
-        android.widget.EditText etDirectNum = new android.widget.EditText(activity);
+        EditText etDirectNum = new EditText(activity);
         etDirectNum.setHint("Nomor tujuan (cth: 0812xxxx atau 62812xxxx)");
-        etDirectNum.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        etDirectNum.setInputType(InputType.TYPE_CLASS_PHONE);
         etDirectNum.setTextColor(Color.parseColor("#111B21"));
         directBox.addView(etDirectNum);
 
-        android.widget.EditText etDirectMsg = new android.widget.EditText(activity);
+        EditText etDirectMsg = new EditText(activity);
         etDirectMsg.setHint("Ketik pesan di sini...");
         etDirectMsg.setTextColor(Color.parseColor("#111B21"));
         directBox.addView(etDirectMsg);
@@ -921,13 +834,7 @@ public class TouchWizShadeHelper {
                 Toast.makeText(activity, "Masukkan nomor WhatsApp yang valid", Toast.LENGTH_SHORT).show();
                 return;
             }
-            String txt = etDirectMsg.getText().toString().trim();
-            try {
-                String url = "https://api.whatsapp.com/send?phone=" + raw + "&text=" + Uri.encode(txt);
-                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-            } catch (Exception e) {
-                Toast.makeText(activity, "Gagal membuka WhatsApp", Toast.LENGTH_SHORT).show();
-            }
+            openWhatsAppChat(raw, etDirectMsg.getText().toString().trim());
         });
         directBox.addView(btnSendDirect);
         content.addView(directBox);
@@ -935,6 +842,296 @@ public class TouchWizShadeHelper {
         scroll.addView(content);
         page.addView(scroll);
         return page;
+    }
+
+    private void openWhatsAppDirect() {
+        PackageManager pm = activity.getPackageManager();
+        String[] pkgs = {"com.whatsapp", "com.whatsapp.w4b"};
+        for (String pkg : pkgs) {
+            Intent launch = pm.getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                activity.startActivity(launch);
+                return;
+            }
+        }
+        Toast.makeText(activity, "Aplikasi WhatsApp tidak terpasang", Toast.LENGTH_SHORT).show();
+    }
+
+    private void openWhatsAppChat(String phone, String message) {
+        try {
+            String url = "https://api.whatsapp.com/send?phone=" + phone + "&text=" + Uri.encode(message);
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            PackageManager pm = activity.getPackageManager();
+            if (pm.getLaunchIntentForPackage("com.whatsapp") != null) {
+                intent.setPackage("com.whatsapp");
+            } else if (pm.getLaunchIntentForPackage("com.whatsapp.w4b") != null) {
+                intent.setPackage("com.whatsapp.w4b");
+            }
+            activity.startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(activity, "Gagal membuka chat WhatsApp", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openFacebookApp() {
+        PackageManager pm = activity.getPackageManager();
+        String[] pkgs = {"com.facebook.katana", "com.facebook.lite"};
+        for (String pkg : pkgs) {
+            Intent launch = pm.getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                activity.startActivity(launch);
+                return;
+            }
+        }
+        try {
+            activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://m.facebook.com")));
+        } catch (Exception e) {
+            Toast.makeText(activity, "Facebook tidak ditemukan", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    // ==================== HANDLE BAR & GESTUR TARIK ====================
+    private View buildTouchWizBottomHandle() {
+        LinearLayout handle = new LinearLayout(activity);
+        handle.setOrientation(LinearLayout.VERTICAL);
+        handle.setGravity(Gravity.CENTER);
+        handle.setPadding(0, dp(6), 0, dp(10));
+
+        GradientDrawable grad = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.parseColor("#E0E2E5"), Color.parseColor("#A4A8AE"), Color.parseColor("#6E7278")});
+        handle.setBackground(grad);
+
+        TextView grip = new TextView(activity);
+        grip.setText("≡");
+        grip.setTextColor(Color.parseColor("#2B2D30"));
+        grip.setTextSize(16f);
+        grip.setTypeface(Typeface.DEFAULT_BOLD);
+        grip.setGravity(Gravity.CENTER);
+        handle.addView(grip);
+
+        handle.setOnTouchListener((v, event) -> handlePullTouch(event, false));
+        return handle;
+    }
+
+    private boolean handlePullTouch(MotionEvent event, boolean isOpeningFromTop) {
+        switch (event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                startY = event.getRawY();
+                if (isOpeningFromTop && !isOpen) {
+                    shadeOverlay.setVisibility(View.VISIBLE);
+                    shadePanel.setTranslationY(-panelHeight);
+                    if (currentPage == 0) refreshRealtimeNotifications();
+                }
+                return true;
+
+            case MotionEvent.ACTION_MOVE:
+                float dy = event.getRawY() - startY;
+                if (isOpeningFromTop && !isOpen) {
+                    float ty = Math.min(0f, Math.max(-panelHeight, -panelHeight + dy));
+                    shadePanel.setTranslationY(ty);
+                    dimView.setAlpha(Math.max(0f, Math.min(1f, (panelHeight + ty) / panelHeight)));
+                } else if (!isOpeningFromTop && isOpen) {
+                    float ty = Math.min(0f, Math.max(-panelHeight, dy));
+                    shadePanel.setTranslationY(ty);
+                    dimView.setAlpha(Math.max(0f, Math.min(1f, (panelHeight + ty) / panelHeight)));
+                }
+                return true;
+
+            case MotionEvent.ACTION_UP:
+            case MotionEvent.ACTION_CANCEL:
+                float totalDy = event.getRawY() - startY;
+                if (isOpeningFromTop && !isOpen) {
+                    if (totalDy > dp(45)) openShade();
+                    else closeShade();
+                } else if (!isOpeningFromTop && isOpen) {
+                    if (totalDy < -dp(45)) closeShade();
+                    else openShade();
+                }
+                return true;
+        }
+        return false;
+    }
+
+    public void openShade() {
+        isOpen = true;
+        shadeOverlay.setVisibility(View.VISIBLE);
+        if (currentPage == 0) refreshRealtimeNotifications();
+        shadePanel.animate().translationY(0f).setDuration(240)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        dimView.animate().alpha(1f).setDuration(240).start();
+    }
+
+    public void closeShade() {
+        isOpen = false;
+        shadePanel.animate().translationY(-panelHeight).setDuration(220)
+                .setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> shadeOverlay.setVisibility(View.GONE)).start();
+        dimView.animate().alpha(0f).setDuration(220).start();
+    }
+
+    // ==================== PICKER GAMBAR & UTILITAS ====================
+    private void pickImage(int reqCode) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_PICK);
+            intent.setType("image/*");
+            activity.startActivityForResult(intent, reqCode);
+        } catch (Exception e) {
+            Toast.makeText(activity, "Galeri tidak tersedia", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
+        if (requestCode == REQ_PICK_BANNER) {
+            saveAndApplyImage(data.getData(), "fb_banner.png", ivBanner, false);
+        } else if (requestCode == REQ_PICK_PP) {
+            saveAndApplyImage(data.getData(), "fb_pp.png", ivProfilePic, true);
+        }
+    }
+
+    private void saveAndApplyImage(Uri uri, String fileName, ImageView target, boolean circular) {
+        try (InputStream is = activity.getContentResolver().openInputStream(uri)) {
+            Bitmap bmp = BitmapFactory.decodeStream(is);
+            if (bmp == null) return;
+            File outFile = new File(activity.getFilesDir(), fileName);
+            try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                bmp.compress(Bitmap.CompressFormat.PNG, 95, fos);
+            }
+            if (target != null) {
+                target.setImageBitmap(circular ? getCircleBitmap(bmp) : bmp);
+            }
+        } catch (Exception e) {
+            Toast.makeText(activity, "Gagal memuat gambar", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void loadSavedImage(ImageView target, String fileName, boolean circular) {
+        File file = new File(activity.getFilesDir(), fileName);
+        if (file.exists()) {
+            Bitmap bmp = BitmapFactory.decodeFile(file.getAbsolutePath());
+            if (bmp != null) {
+                target.setImageBitmap(circular ? getCircleBitmap(bmp) : bmp);
+            }
+        }
+    }
+
+    private Bitmap getCircleBitmap(Bitmap bitmap) {
+        int size = Math.min(bitmap.getWidth(), bitmap.getHeight());
+        Bitmap cropped = Bitmap.createBitmap(bitmap, (bitmap.getWidth() - size) / 2, (bitmap.getHeight() - size) / 2, size, size);
+        Bitmap output = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(output);
+        Paint paint = new Paint();
+        Rect rect = new Rect(0, 0, size, size);
+        paint.setAntiAlias(true);
+        canvas.drawARGB(0, 0, 0, 0);
+        paint.setColor(Color.WHITE);
+        canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint);
+        paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
+        canvas.drawBitmap(cropped, rect, rect, paint);
+        return output;
+    }
+
+    private View createTwTile(String label, String icon, boolean active, View.OnClickListener listener) {
+        LinearLayout tile = new LinearLayout(activity);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        tile.setPadding(dp(2), dp(6), dp(2), dp(6));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lp.setMargins(dp(2), 0, dp(2), 0);
+        tile.setLayoutParams(lp);
+
+        TextView iconBox = new TextView(activity);
+        iconBox.setText(icon);
+        iconBox.setTextSize(17f);
+        iconBox.setTextColor(Color.WHITE);
+        iconBox.setGravity(Gravity.CENTER);
+        iconBox.setLayoutParams(new LinearLayout.LayoutParams(dp(44), dp(36)));
+        applyTwGlossyBg(iconBox, active);
+        tile.addView(iconBox);
+
+        TextView tvLabel = new TextView(activity);
+        tvLabel.setText(label);
+        tvLabel.setTextColor(Color.WHITE);
+        tvLabel.setTextSize(10f);
+        tvLabel.setTypeface(Typeface.DEFAULT_BOLD);
+        tvLabel.setGravity(Gravity.CENTER);
+        tvLabel.setPadding(0, dp(4), 0, 0);
+        tile.addView(tvLabel);
+
+        tile.setTag(iconBox);
+        tile.setOnClickListener(listener);
+        return tile;
+    }
+
+    private void applyTwGlossyBg(View v, boolean active) {
+        GradientDrawable gd = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                active ? new int[]{Color.parseColor("#8CE032"), Color.parseColor("#4C9A14")}
+                       : new int[]{Color.parseColor("#8E9398"), Color.parseColor("#5C6066")});
+        gd.setCornerRadius(dp(6));
+        gd.setStroke(dp(1), Color.parseColor("#383C40"));
+        v.setBackground(gd);
+    }
+
+    private boolean isWifiEnabled() {
+        try {
+            WifiManager wm = (WifiManager) activity.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+            return wm != null && wm.isWifiEnabled();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isBtEnabled() {
+        try {
+            BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
+            return ba != null && ba.isEnabled();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isGpsEnabled() {
+        try {
+            LocationManager lm = (LocationManager) activity.getSystemService(Context.LOCATION_SERVICE);
+            return lm != null && lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isSilentMode() {
+        try {
+            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+            return am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private boolean isAutoRotate() {
+        try {
+            return Settings.System.getInt(activity.getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) == 1;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private void toggleSilent(View tile) {
+        try {
+            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                boolean nowSilent = am.getRingerMode() == AudioManager.RINGER_MODE_NORMAL;
+                am.setRingerMode(nowSilent ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_NORMAL);
+                if (tile.getTag() instanceof View) {
+                    applyTwGlossyBg((View) tile.getTag(), nowSilent);
+                }
+            }
+        } catch (Exception e) {
+            activity.startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
+        }
     }
 
     private int dp(int v) {

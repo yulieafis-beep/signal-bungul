@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.lite" />
+    </queries>
+
     <application
         android:label="Signal Bungul"
         android:icon="@android:drawable/sym_def_app_icon"
@@ -9,7 +17,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="Custom teks &amp; ukuran ikon sinyal (5G–10G) | Built by fisbot_69" />
+            android:value="Custom teks &amp; ukuran ikon sinyal (5G-10G) | Built by fisbot_69" />
         <meta-data
             android:name="xposedminversion"
             android:value="93" />
@@ -29,5 +37,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name=".NotifListenerService"
+            android:label="Signal Bungul Notifikasi"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>
