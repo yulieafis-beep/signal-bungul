@@ -67,7 +67,7 @@ public class TouchWizShadeHelper {
     public View wrapWithPullDownShade(View originalContent) {
         DisplayMetrics dm = activity.getResources().getDisplayMetrics();
         screenWidth = dm.widthPixels;
-        panelHeight = (int) (dm.heightPixels * 0.84f);
+        panelHeight = dm.heightPixels;
 
         FrameLayout rootWrapper = new FrameLayout(activity);
         rootWrapper.setLayoutParams(new ViewGroup.LayoutParams(
@@ -116,12 +116,13 @@ public class TouchWizShadeHelper {
         pagesRow.setOrientation(LinearLayout.HORIZONTAL);
         pagesRow.addView(buildTouchWizQsPage());
         pagesRow.addView(buildFacebookProfilePage());
+        pagesRow.addView(buildWhatsAppWidgetPage());
         pager.addView(pagesRow);
 
         pager.setOnTouchListener((v, event) -> {
             if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
                 int scrollX = pager.getScrollX();
-                int targetPage = (scrollX > screenWidth / 2) ? 1 : 0;
+                int targetPage = Math.max(0, Math.min(2, Math.round((float) scrollX / screenWidth)));
                 pager.smoothScrollTo(targetPage * screenWidth, 0);
                 updateIndicator(targetPage);
                 return true;
@@ -153,9 +154,11 @@ public class TouchWizShadeHelper {
     private void updateIndicator(int page) {
         if (tvPageIndicator == null) return;
         if (page == 0) {
-            tvPageIndicator.setText("● Hal 1: TouchWiz QS   ○ Hal 2: Profil FB  (Geser Kiri →)");
+            tvPageIndicator.setText("• Hal 1: QS   ○ Hal 2: FB   ○ Hal 3: WA  (Geser Kiri →)");
+        } else if (page == 1) {
+            tvPageIndicator.setText("○ Hal 1: QS   • Hal 2: FB   ○ Hal 3: WA  (← Geser →)");
         } else {
-            tvPageIndicator.setText("○ Hal 1: TouchWiz QS   ● Hal 2: Profil FB  (← Geser Kanan)");
+            tvPageIndicator.setText("○ Hal 1: QS   ○ Hal 2: FB   • Hal 3: WA  (← Geser Kanan)");
         }
     }
 
@@ -191,13 +194,13 @@ public class TouchWizShadeHelper {
         tvRetroClock.setTypeface(Typeface.DEFAULT_BOLD);
         topStatus.addView(tvRetroClock);
 
-        page.addView(topStatus);
+        // Status bar palsu dihapus agar tidak bentrok dengan status bar asli sistem
 
         // 2. Baris 5 Tombol Quick Settings TouchWiz (Wi-Fi, Bluetooth, GPS, Silent, Auto rotation)
         LinearLayout qsRow = new LinearLayout(activity);
         qsRow.setOrientation(LinearLayout.HORIZONTAL);
         qsRow.setBackgroundColor(Color.parseColor("#6A7076"));
-        qsRow.setPadding(dp(4), dp(8), dp(4), dp(8));
+        qsRow.setPadding(dp(4), dp(36), dp(4), dp(10));
 
         qsRow.addView(createTwTile("Wi-Fi", "📶", isWifiEnabled(), v -> {
             activity.startActivity(new Intent(Settings.Panel.ACTION_WIFI));
@@ -693,6 +696,245 @@ public class TouchWizShadeHelper {
         } catch (Exception e) {
             activity.startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
         }
+    }
+
+    // ==================== HALAMAN 3: WIDGET WHATSAPP INTERAKTIF ====================
+    private View buildWhatsAppWidgetPage() {
+        android.content.SharedPreferences waPrefs = activity.getSharedPreferences("wa_widget_prefs", android.content.Context.MODE_PRIVATE);
+
+        LinearLayout page = new LinearLayout(activity);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setLayoutParams(new LinearLayout.LayoutParams(screenWidth, ViewGroup.LayoutParams.MATCH_PARENT));
+        page.setBackgroundColor(Color.parseColor("#ECE5DD"));
+
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setBackgroundColor(Color.parseColor("#075E54"));
+        header.setPadding(dp(16), dp(36), dp(16), dp(14));
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView tvTitle = new TextView(activity);
+        tvTitle.setText("WhatsApp Quick Widget");
+        tvTitle.setTextColor(Color.WHITE);
+        tvTitle.setTextSize(18f);
+        tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(tvTitle);
+
+        TextView btnOpenApp = new TextView(activity);
+        btnOpenApp.setText("Buka WA ↗");
+        btnOpenApp.setTextColor(Color.WHITE);
+        btnOpenApp.setTextSize(12f);
+        btnOpenApp.setTypeface(Typeface.DEFAULT_BOLD);
+        btnOpenApp.setPadding(dp(12), dp(6), dp(12), dp(6));
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setColor(Color.parseColor("#128C7E"));
+        btnBg.setCornerRadius(dp(16));
+        btnOpenApp.setBackground(btnBg);
+        btnOpenApp.setOnClickListener(v -> {
+            try {
+                Intent launch = activity.getPackageManager().getLaunchIntentForPackage("com.whatsapp");
+                if (launch != null) {
+                    activity.startActivity(launch);
+                } else {
+                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/")));
+                }
+            } catch (Exception e) {
+                Toast.makeText(activity, "WhatsApp tidak ditemukan", Toast.LENGTH_SHORT).show();
+            }
+        });
+        header.addView(btnOpenApp);
+        page.addView(header);
+
+        ScrollView scroll = new ScrollView(activity);
+        scroll.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout content = new LinearLayout(activity);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(14), dp(14), dp(14), dp(14));
+
+        TextView lblFav = new TextView(activity);
+        lblFav.setText("PINTASAN CHAT CEPAT (Tahan item untuk edit nomor)");
+        lblFav.setTextColor(Color.parseColor("#075E54"));
+        lblFav.setTextSize(11f);
+        lblFav.setTypeface(Typeface.DEFAULT_BOLD);
+        lblFav.setPadding(dp(4), 0, 0, dp(8));
+        content.addView(lblFav);
+
+        String[] defNames = {"Yuliana ❤️", "Keluarga / Rumah", "Kontak Cepat 3"};
+        String[] defNums = {"6281200000001", "6281200000002", "6281200000003"};
+        String[] defMsgs = {"Posisi di mana?", "Assalamualaikum", "Halo"};
+
+        for (int i = 0; i < 3; i++) {
+            final int idx = i;
+            String name = waPrefs.getString("name_" + idx, defNames[idx]);
+            String num = waPrefs.getString("num_" + idx, defNums[idx]);
+            String preview = waPrefs.getString("msg_" + idx, defMsgs[idx]);
+
+            LinearLayout card = new LinearLayout(activity);
+            card.setOrientation(LinearLayout.HORIZONTAL);
+            card.setPadding(dp(12), dp(12), dp(12), dp(12));
+            card.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams cardParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            cardParams.bottomMargin = dp(8);
+            card.setLayoutParams(cardParams);
+
+            GradientDrawable cardBg = new GradientDrawable();
+            cardBg.setColor(Color.WHITE);
+            cardBg.setCornerRadius(dp(12));
+            card.setBackground(cardBg);
+
+            TextView avatar = new TextView(activity);
+            avatar.setText(name.length() > 0 ? name.substring(0, 1).toUpperCase() : "W");
+            avatar.setTextColor(Color.WHITE);
+            avatar.setTextSize(16f);
+            avatar.setTypeface(Typeface.DEFAULT_BOLD);
+            avatar.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams avParams = new LinearLayout.LayoutParams(dp(42), dp(42));
+            avParams.rightMargin = dp(12);
+            avatar.setLayoutParams(avParams);
+            GradientDrawable avBg = new GradientDrawable();
+            avBg.setColor(Color.parseColor("#25D366"));
+            avBg.setShape(GradientDrawable.OVAL);
+            avatar.setBackground(avBg);
+            card.addView(avatar);
+
+            LinearLayout info = new LinearLayout(activity);
+            info.setOrientation(LinearLayout.VERTICAL);
+            info.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView tvName = new TextView(activity);
+            tvName.setText(name);
+            tvName.setTextColor(Color.parseColor("#111B21"));
+            tvName.setTextSize(15f);
+            tvName.setTypeface(Typeface.DEFAULT_BOLD);
+            info.addView(tvName);
+
+            TextView tvSub = new TextView(activity);
+            tvSub.setText("+" + num + " • " + preview);
+            tvSub.setTextColor(Color.parseColor("#667781"));
+            tvSub.setTextSize(12f);
+            info.addView(tvSub);
+
+            card.addView(info);
+
+            card.setOnClickListener(v -> {
+                String targetNum = waPrefs.getString("num_" + idx, defNums[idx]).replaceAll("[^0-9]", "");
+                String targetMsg = waPrefs.getString("msg_" + idx, defMsgs[idx]);
+                try {
+                    String url = "https://api.whatsapp.com/send?phone=" + targetNum + "&text=" + Uri.encode(targetMsg);
+                    activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+                } catch (Exception e) {
+                    Toast.makeText(activity, "Gagal membuka chat WhatsApp", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+            card.setOnLongClickListener(v -> {
+                android.app.AlertDialog.Builder dlg = new android.app.AlertDialog.Builder(activity);
+                dlg.setTitle("Edit Pintasan WhatsApp #" + (idx + 1));
+                LinearLayout box = new LinearLayout(activity);
+                box.setOrientation(LinearLayout.VERTICAL);
+                box.setPadding(dp(20), dp(10), dp(20), dp(10));
+
+                android.widget.EditText etName = new android.widget.EditText(activity);
+                etName.setHint("Nama Kontak");
+                etName.setText(waPrefs.getString("name_" + idx, defNames[idx]));
+                box.addView(etName);
+
+                android.widget.EditText etNum = new android.widget.EditText(activity);
+                etNum.setHint("Nomor WA (awal 62, cth: 628123456789)");
+                etNum.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+                etNum.setText(waPrefs.getString("num_" + idx, defNums[idx]));
+                box.addView(etNum);
+
+                android.widget.EditText etMsg = new android.widget.EditText(activity);
+                etMsg.setHint("Pesan Otomatis (opsional)");
+                etMsg.setText(waPrefs.getString("msg_" + idx, defMsgs[idx]));
+                box.addView(etMsg);
+
+                dlg.setView(box);
+                dlg.setPositiveButton("Simpan", (d, w) -> {
+                    String n1 = etName.getText().toString().trim();
+                    String n2 = etNum.getText().toString().trim().replaceAll("[^0-9]", "");
+                    if (n2.startsWith("0")) n2 = "62" + n2.substring(1);
+                    String n3 = etMsg.getText().toString().trim();
+                    waPrefs.edit().putString("name_" + idx, n1).putString("num_" + idx, n2).putString("msg_" + idx, n3).apply();
+                    tvName.setText(n1);
+                    avatar.setText(n1.length() > 0 ? n1.substring(0, 1).toUpperCase() : "W");
+                    tvSub.setText("+" + n2 + " • " + n3);
+                });
+                dlg.setNegativeButton("Batal", null);
+                dlg.show();
+                return true;
+            });
+
+            content.addView(card);
+        }
+
+        TextView lblDirect = new TextView(activity);
+        lblDirect.setText("KIRIM CHAT TANPA SIMPAN NOMOR");
+        lblDirect.setTextColor(Color.parseColor("#075E54"));
+        lblDirect.setTextSize(11f);
+        lblDirect.setTypeface(Typeface.DEFAULT_BOLD);
+        lblDirect.setPadding(dp(4), dp(10), 0, dp(8));
+        content.addView(lblDirect);
+
+        LinearLayout directBox = new LinearLayout(activity);
+        directBox.setOrientation(LinearLayout.VERTICAL);
+        directBox.setPadding(dp(12), dp(12), dp(12), dp(12));
+        GradientDrawable dirBg = new GradientDrawable();
+        dirBg.setColor(Color.WHITE);
+        dirBg.setCornerRadius(dp(12));
+        directBox.setBackground(dirBg);
+
+        android.widget.EditText etDirectNum = new android.widget.EditText(activity);
+        etDirectNum.setHint("Nomor tujuan (cth: 0812xxxx atau 62812xxxx)");
+        etDirectNum.setInputType(android.text.InputType.TYPE_CLASS_PHONE);
+        etDirectNum.setTextColor(Color.parseColor("#111B21"));
+        directBox.addView(etDirectNum);
+
+        android.widget.EditText etDirectMsg = new android.widget.EditText(activity);
+        etDirectMsg.setHint("Ketik pesan di sini...");
+        etDirectMsg.setTextColor(Color.parseColor("#111B21"));
+        directBox.addView(etDirectMsg);
+
+        TextView btnSendDirect = new TextView(activity);
+        btnSendDirect.setText("Kirim ke WhatsApp ➤");
+        btnSendDirect.setTextColor(Color.WHITE);
+        btnSendDirect.setTextSize(14f);
+        btnSendDirect.setTypeface(Typeface.DEFAULT_BOLD);
+        btnSendDirect.setGravity(Gravity.CENTER);
+        btnSendDirect.setPadding(dp(12), dp(12), dp(12), dp(12));
+        LinearLayout.LayoutParams sendParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sendParams.topMargin = dp(8);
+        btnSendDirect.setLayoutParams(sendParams);
+        GradientDrawable sendBg = new GradientDrawable();
+        sendBg.setColor(Color.parseColor("#25D366"));
+        sendBg.setCornerRadius(dp(10));
+        btnSendDirect.setBackground(sendBg);
+        btnSendDirect.setOnClickListener(v -> {
+            String raw = etDirectNum.getText().toString().trim().replaceAll("[^0-9]", "");
+            if (raw.startsWith("0")) raw = "62" + raw.substring(1);
+            if (raw.length() < 8) {
+                Toast.makeText(activity, "Masukkan nomor WhatsApp yang valid", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            String txt = etDirectMsg.getText().toString().trim();
+            try {
+                String url = "https://api.whatsapp.com/send?phone=" + raw + "&text=" + Uri.encode(txt);
+                activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception e) {
+                Toast.makeText(activity, "Gagal membuka WhatsApp", Toast.LENGTH_SHORT).show();
+            }
+        });
+        directBox.addView(btnSendDirect);
+        content.addView(directBox);
+
+        scroll.addView(content);
+        page.addView(scroll);
+        return page;
     }
 
     private int dp(int v) {
