@@ -46,7 +46,7 @@ public class MainActivity extends Activity {
         root.setPadding(48, 56, 48, 56);
 
         TextView title = new TextView(this);
-        title.setText("Signal Customizer");
+        title.setText("Signal Bungul");
         title.setTextColor(Color.WHITE);
         title.setTextSize(23f);
         title.setTypeface(null, Typeface.BOLD);
