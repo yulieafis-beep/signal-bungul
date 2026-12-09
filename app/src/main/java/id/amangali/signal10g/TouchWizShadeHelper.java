@@ -1899,16 +1899,7 @@ public class TouchWizShadeHelper {
                     return false;
                 }
 
-                @Override
-                public void onPageFinished(WebView view, String url) {
-                    super.onPageFinished(view, url);
-                    String js = "(function(){" +
-                        "var s=document.createElement('style');" +
-                        "s.innerHTML='[id*=ad],[class*=ad-],[class*=-ad],[class*=ads],[id*=ads],[class*=pop],[id*=pop],[class*=banner],[id*=banner],iframe[src*=ad]{display:none!important;visibility:hidden!important;height:0!important;}';" +
-                        "document.head.appendChild(s);" +
-                        "})();";
-                    view.evaluateJavascript(js, null);
-                }
+
 
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
@@ -1921,7 +1912,13 @@ public class TouchWizShadeHelper {
             @Override
             public void onPageFinished(WebView view, String url) {
                 pb.setVisibility(View.GONE);
-            }
+                                String adCleanJs = "(function(){" +
+                        "var s=document.createElement('style');" +
+                        "s.innerHTML='[id*=ad],[class*=ad-],[class*=-ad],[class*=ads],[id*=ads],[class*=pop],[id*=pop],[class*=banner],[id*=banner],iframe[src*=ad]{display:none!important;visibility:hidden!important;height:0!important;}';" +
+                        "document.head.appendChild(s);" +
+                        "})();";
+                    view.evaluateJavascript(adCleanJs, null);
+}
         });
 
         wv.setWebChromeClient(new android.webkit.WebChromeClient() {
