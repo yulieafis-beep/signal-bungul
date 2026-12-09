@@ -429,8 +429,8 @@ public class SignalHook implements IXposedHookLoadPackage {
         try {
             if (isValidLeftClock(textView)) {
                 clockViewRef = new WeakReference<>(textView);
-                ?? r2 = textView;
-                ?? r1 = textView.getParent() instanceof ViewGroup ? (ViewGroup) textView.getParent() : null;
+                View r2 = textView;
+                ViewGroup r1 = textView.getParent() instanceof ViewGroup ? (ViewGroup) textView.getParent() : null;
                 while (r1 != 0 && !(r1 instanceof LinearLayout) && (r1.getParent() instanceof ViewGroup)) {
                     r2 = r1;
                     r1 = (ViewGroup) r1.getParent();
