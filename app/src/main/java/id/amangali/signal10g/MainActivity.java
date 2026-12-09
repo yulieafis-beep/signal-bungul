@@ -16,6 +16,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class MainActivity extends Activity {
+    private TouchWizShadeHelper shadeHelper;
 
     private static final String PREFS_NAME = "signal_prefs";
     private static final String KEY_LABEL = "custom_signal_text";
@@ -171,6 +172,14 @@ public class MainActivity extends Activity {
         root.addView(footer);
 
         scroll.addView(root);
-        setContentView(scroll);
+        shadeHelper = new TouchWizShadeHelper(this);
+        setContentView(shadeHelper.wrapWithPullDownShade(scroll));
+    }
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (shadeHelper != null) {
+            shadeHelper.onActivityResult(requestCode, resultCode, data);
+        }
     }
 }
