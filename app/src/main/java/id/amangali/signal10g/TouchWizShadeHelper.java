@@ -164,9 +164,14 @@ public class TouchWizShadeHelper {
         pageViews[3] = buildYtMusicPage();
         pageViews[4] = buildWebPlaceholderPage();
 
-        for (int i = 0; i < 3; i++) {
-            pageViews[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
-            pageContainer.addView(pageViews[i]);
+        for (int i = 0; i < 5; i++) {
+            if (pageViews[i] != null) {
+                pageViews[i].setLayoutParams(new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+                pageViews[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
+                pageContainer.addView(pageViews[i]);
+            }
         }
         shadePanel.addView(pageContainer);
 
@@ -1373,7 +1378,7 @@ public class TouchWizShadeHelper {
 
         final WebView wv = new WebView(activity);
         tabWebView = wv;
-        wv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        wv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(520)));
 
         WebSettings ws = wv.getSettings();
         ws.setJavaScriptEnabled(true);
