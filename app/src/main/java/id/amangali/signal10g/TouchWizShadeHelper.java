@@ -1861,6 +1861,55 @@ public class TouchWizShadeHelper {
         ws.setUserAgentString("Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 DuckDuckGo/5");
 
         wv.setWebViewClient(new WebViewClient() {
+                private final String[] adHosts = {
+                    "doubleclick.net", "googlesyndication.com", "googleadservices.com",
+                    "adservice.google.", "popads.net", "popcash.net", "exoclick.com",
+                    "juicyads.com", "trafficjunky.com", "propellerads.com", "hilltopads.net",
+                    "adsterra.com", "mgid.com", "taboola.com", "outbrain.com",
+                    "revcontent.com", "bidvertiser.com", "histats.com", "yllix.com",
+                    "clickadu.com", "monetag.com", "plugrush.com", "ero-advertising.com"
+                };
+
+                private boolean isAdRequest(String url) {
+                    if (url == null) return false;
+                    String low = url.toLowerCase(java.util.Locale.ROOT);
+                    for (String h : adHosts) {
+                        if (low.contains(h)) return true;
+                    }
+                    return false;
+                }
+
+                @Override
+                public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
+                    if (request != null && request.getUrl() != null && isAdRequest(request.getUrl().toString())) {
+                        return new android.webkit.WebResourceResponse("text/plain", "utf-8", new java.io.ByteArrayInputStream(new byte[0]));
+                    }
+                    return super.shouldInterceptRequest(view, request);
+                }
+
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                    if (isAdRequest(url)) {
+                        return true;
+                    }
+                    if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
+                        view.loadUrl(url);
+                        return true;
+                    }
+                    return false;
+                }
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    super.onPageFinished(view, url);
+                    String js = "(function(){" +
+                        "var s=document.createElement('style');" +
+                        "s.innerHTML='[id*=ad],[class*=ad-],[class*=-ad],[class*=ads],[id*=ads],[class*=pop],[id*=pop],[class*=banner],[id*=banner],iframe[src*=ad]{display:none!important;visibility:hidden!important;height:0!important;}';" +
+                        "document.head.appendChild(s);" +
+                        "})();";
+                    view.evaluateJavascript(js, null);
+                }
+
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 pb.setVisibility(View.VISIBLE);

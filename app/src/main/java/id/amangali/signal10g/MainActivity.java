@@ -151,14 +151,41 @@ public class MainActivity extends Activity {
             liveApplyBtnRef.setVisibility(i <= 1 ? android.view.View.VISIBLE : android.view.View.GONE);
         }
 
-        for (int idx = 0; idx < sixTabs.length; idx++) {
-            if (sixTabs[idx] != null) {
-                if (idx == i) {
-                    sixTabs[idx].setBackground(makeRoundedBg("#2E7D32", 14.0f));
-                    sixTabs[idx].setTextColor(-1);
-                } else {
-                    sixTabs[idx].setBackground(makeRoundedBg("#00000000", 14.0f));
-                    sixTabs[idx].setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
+        if (this.tabBtnSignal != null && this.tabBtnExtra != null) {
+            if (i == 0) {
+                this.tabBtnSignal.setBackground(makeRoundedBg("#2E7D32", 14.0f));
+                this.tabBtnSignal.setTextColor(-1);
+                this.tabBtnExtra.setBackground(makeRoundedBg("#00000000", 14.0f));
+                this.tabBtnExtra.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
+            } else if (i == 1) {
+                this.tabBtnExtra.setBackground(makeRoundedBg("#2E7D32", 14.0f));
+                this.tabBtnExtra.setTextColor(-1);
+                this.tabBtnSignal.setBackground(makeRoundedBg("#00000000", 14.0f));
+                this.tabBtnSignal.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
+            } else {
+                this.tabBtnSignal.setBackground(makeRoundedBg("#00000000", 14.0f));
+                this.tabBtnSignal.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
+                this.tabBtnExtra.setBackground(makeRoundedBg("#00000000", 14.0f));
+                this.tabBtnExtra.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
+            }
+        }
+
+        for (int idx = 2; idx < sixTabs.length; idx++) {
+            android.widget.TextView tv = sixTabs[idx];
+            if (tv != null) {
+                boolean active = (idx == i);
+                tv.setTextColor(active ? android.graphics.Color.parseColor("#66BB6A") : android.graphics.Color.parseColor("#B8AFA6"));
+                android.view.ViewParent parent = tv.getParent();
+                if (parent instanceof android.view.ViewGroup) {
+                    android.view.ViewGroup box = (android.view.ViewGroup) parent;
+                    for (int c = 0; c < box.getChildCount(); c++) {
+                        android.view.View ch = box.getChildAt(c);
+                        if (ch instanceof android.widget.ImageView) {
+                            ((android.widget.ImageView) ch).setColorFilter(
+                                active ? android.graphics.Color.parseColor("#66BB6A") : android.graphics.Color.parseColor("#B8AFA6")
+                            );
+                        }
+                    }
                 }
             }
         }
@@ -282,7 +309,7 @@ public class MainActivity extends Activity {
             sixTabRow.addView(tvTab);
         }
         topTabScroll.addView(sixTabRow);
-        linearLayout.addView(topTabScroll);
+        linearLayout.addView(linearLayout4);
         FrameLayout frameLayout = new FrameLayout(this);
         frameLayout.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
         ScrollView scrollView = new ScrollView(this);
@@ -505,6 +532,68 @@ public class MainActivity extends Activity {
         pageYt = shadeHelper.createYtMusicPageWithArtBg();
         pageJav = shadeHelper.createJavPage();
 
+        android.view.View[] extraMainPages = new android.view.View[]{pageFb, pageWa, pageYt, pageJav};
+        for (int pIdx = 0; pIdx < extraMainPages.length; pIdx++) {
+            if (extraMainPages[pIdx] != null) {
+                extraMainPages[pIdx].setVisibility(android.view.View.GONE);
+                frameLayout.addView(extraMainPages[pIdx]);
+            }
+        }
+
+        android.widget.LinearLayout bottomNavBar = new android.widget.LinearLayout(this);
+        bottomNavBar.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        bottomNavBar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        bottomNavBar.setBackgroundColor(android.graphics.Color.parseColor("#1B1917"));
+        bottomNavBar.setPadding(8, 10, 8, 14);
+        bottomNavBar.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+
+        String[] navTitles = {"FB", "WA", "YT MUSIC", "JAV"};
+        int[] navIcons = {
+            android.R.drawable.ic_menu_share,
+            android.R.drawable.ic_dialog_email,
+            android.R.drawable.ic_media_play,
+            android.R.drawable.ic_menu_compass
+        };
+        for (int nIdx = 0; nIdx < 4; nIdx++) {
+            final int tabTarget = nIdx + 2;
+            android.widget.LinearLayout itemBox = new android.widget.LinearLayout(this);
+            itemBox.setOrientation(android.widget.LinearLayout.VERTICAL);
+            itemBox.setGravity(android.view.Gravity.CENTER);
+            LinearLayout.LayoutParams itemLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+            itemBox.setLayoutParams(itemLp);
+            itemBox.setPadding(4, 6, 4, 6);
+
+            android.widget.ImageView ivIcon = new android.widget.ImageView(this);
+            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(44, 44);
+            iconLp.bottomMargin = 4;
+            ivIcon.setLayoutParams(iconLp);
+            ivIcon.setImageResource(navIcons[nIdx]);
+            ivIcon.setColorFilter(android.graphics.Color.parseColor("#B8AFA6"));
+            itemBox.addView(ivIcon);
+
+            android.widget.TextView tvLbl = new android.widget.TextView(this);
+            tvLbl.setText(navTitles[nIdx]);
+            tvLbl.setTextSize(10.5f);
+            tvLbl.setTypeface(null, android.graphics.Typeface.BOLD);
+            tvLbl.setSingleLine(true);
+            tvLbl.setGravity(android.view.Gravity.CENTER);
+            tvLbl.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
+            itemBox.addView(tvLbl);
+
+            final android.widget.ImageView fIcon = ivIcon;
+            final android.widget.TextView fLbl = tvLbl;
+            itemBox.setOnClickListener(v -> switchTab(tabTarget, true));
+            bottomNavBar.addView(itemBox);
+            sixTabs[tabTarget] = tvLbl;
+        }
+        if (shadeHelper == null) {
+            shadeHelper = new TouchWizShadeHelper(this);
+        }
+        pageFb = shadeHelper.createFbPage();
+        pageWa = shadeHelper.createWaPage();
+        pageYt = shadeHelper.createYtMusicPageWithArtBg();
+        pageJav = shadeHelper.createJavPage();
+
         android.view.View[] allSixPages = new android.view.View[6];
         allSixPages[0] = this.pageSignal;
         allSixPages[1] = this.pageExtra;
@@ -544,10 +633,11 @@ public class MainActivity extends Activity {
                 android.widget.LinearLayout wrap = new android.widget.LinearLayout(this);
                 wrap.setOrientation(android.widget.LinearLayout.VERTICAL);
                 if (firstChild != null) wrap.addView(firstChild);
-                wrap.addView(shadeHelper.buildEmbeddedTabsView());
+                // Tab ganda dihapus karena sudah disejajarkan di bar tab utama
                 this.pageExtra.addView(wrap);
             }
         }
+        linearLayout.addView(bottomNavBar);
         setContentView(linearLayout);
     }
 
