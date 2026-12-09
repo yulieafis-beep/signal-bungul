@@ -62,6 +62,14 @@ public class SignalHook implements IXposedHookLoadPackage {
     private static void ensurePrefs() {
         if (xPrefs == null) {
             XSharedPreferences xSharedPreferences = new XSharedPreferences(PKG_NAME, PREFS_NAME);
+        if (!xSharedPreferences.getFile().canRead()) {
+            java.io.File directFile = new java.io.File("/data/data/" + PKG_NAME + "/shared_prefs/" + PREFS_NAME + ".xml");
+            if (directFile.exists()) {
+                xSharedPreferences = new XSharedPreferences(directFile);
+            }
+        }
+        xSharedPreferences.makeWorldReadable();
+        xSharedPreferences.reload();
             xPrefs = xSharedPreferences;
             xSharedPreferences.makeWorldReadable();
         }

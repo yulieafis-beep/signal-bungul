@@ -188,7 +188,7 @@ public class TouchWizShadeHelper {
 
     private void switchPage(int index) {
         currentPage = index;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 5; i++) {
             if (pageViews[i] != null) {
                 pageViews[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
             }
@@ -207,9 +207,11 @@ public class TouchWizShadeHelper {
         int[] activeColors = {
                 Color.parseColor("#2E7D32"), // Hijau TouchWiz
                 Color.parseColor("#1877F2"), // Biru Facebook
-                Color.parseColor("#128C7E")  // Hijau WhatsApp
+                Color.parseColor("#128C7E"), // Hijau WhatsApp
+                Color.parseColor("#FF0033"), // Merah YT Music
+                Color.parseColor("#3B82F6")  // Biru Web
         };
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 5; i++) {
             if (tabButtons[i] == null) continue;
             GradientDrawable bg = new GradientDrawable();
             bg.setCornerRadius(dp(8));
