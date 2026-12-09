@@ -119,26 +119,11 @@ public class TouchWizShadeHelper {
         shadePanel.setTranslationY(-panelHeight);
         shadePanel.setBackgroundColor(Color.parseColor("#1E1E1E"));
 
-        // Wadah 3 Halaman (Tanpa Swipe, Ganti dengan Tombol Tab)
-        FrameLayout pageContainer = new FrameLayout(activity);
-        pageContainer.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        pageViews[0] = buildTouchWizQsPage();
-        pageViews[1] = buildFacebookProfilePage();
-        pageViews[2] = buildWhatsAppWidgetPage();
-
-        for (int i = 0; i < 3; i++) {
-            pageViews[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
-            pageContainer.addView(pageViews[i]);
-        }
-        shadePanel.addView(pageContainer);
-
-        // Bar 3 Tombol Tab Halaman
+        // Bar 3 Tombol Tab Halaman di Bagian Atas (Aman dari Status Bar & Jauh dari Drag Handle)
         LinearLayout tabBar = new LinearLayout(activity);
         tabBar.setOrientation(LinearLayout.HORIZONTAL);
         tabBar.setBackgroundColor(Color.parseColor("#181A1D"));
-        tabBar.setPadding(dp(8), dp(6), dp(8), dp(6));
+        tabBar.setPadding(dp(8), dp(34), dp(8), dp(8));
 
         String[] tabTitles = {"Quick Settings", "Profil FB", "WhatsApp"};
         for (int i = 0; i < 3; i++) {
@@ -159,6 +144,21 @@ public class TouchWizShadeHelper {
         }
         updateTabStyles(0);
         shadePanel.addView(tabBar);
+
+        // Wadah 3 Halaman di Bawah Tab Bar
+        FrameLayout pageContainer = new FrameLayout(activity);
+        pageContainer.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        pageViews[0] = buildTouchWizQsPage();
+        pageViews[1] = buildFacebookProfilePage();
+        pageViews[2] = buildWhatsAppWidgetPage();
+
+        for (int i = 0; i < 3; i++) {
+            pageViews[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
+            pageContainer.addView(pageViews[i]);
+        }
+        shadePanel.addView(pageContainer);
 
         // Handle Bar Perak Khas Galaxy Young di Bagian Bawah Tirai
         shadePanel.addView(buildTouchWizBottomHandle());
@@ -222,7 +222,7 @@ public class TouchWizShadeHelper {
         LinearLayout qsRow = new LinearLayout(activity);
         qsRow.setOrientation(LinearLayout.HORIZONTAL);
         qsRow.setBackgroundColor(Color.parseColor("#6A7076"));
-        qsRow.setPadding(dp(4), dp(36), dp(4), dp(10));
+        qsRow.setPadding(dp(4), dp(10), dp(4), dp(10));
 
         qsRow.addView(createTwTile("Wi-Fi", "📶", isWifiEnabled(), v -> {
             try {
@@ -483,7 +483,7 @@ public class TouchWizShadeHelper {
         FrameLayout.LayoutParams hintParams = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hintParams.gravity = Gravity.TOP | Gravity.END;
-        hintParams.topMargin = dp(36);
+        hintParams.topMargin = dp(12);
         hintParams.rightMargin = dp(12);
         btnBannerHint.setLayoutParams(hintParams);
         btnBannerHint.setOnClickListener(v -> pickImage(REQ_PICK_BANNER));
@@ -639,7 +639,7 @@ public class TouchWizShadeHelper {
         LinearLayout header = new LinearLayout(activity);
         header.setOrientation(LinearLayout.HORIZONTAL);
         header.setBackgroundColor(Color.parseColor("#075E54"));
-        header.setPadding(dp(16), dp(36), dp(16), dp(14));
+        header.setPadding(dp(16), dp(12), dp(16), dp(12));
         header.setGravity(Gravity.CENTER_VERTICAL);
 
         TextView tvTitle = new TextView(activity);
