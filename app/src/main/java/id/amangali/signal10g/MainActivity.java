@@ -156,31 +156,6 @@ public class MainActivity extends Activity {
             }
         }
     }
-        boolean z2 = i > i2;
-        this.currentTab = i;
-        if (i == 0) {
-            this.tabBtnSignal.setBackground(makeRoundedBg("#2E7D32", 14.0f));
-            this.tabBtnSignal.setTextColor(-1);
-            this.tabBtnExtra.setBackground(makeRoundedBg("#00000000", 14.0f));
-            this.tabBtnExtra.setTextColor(Color.parseColor("#B8AFA6"));
-            this.pageExtra.setVisibility(8);
-            this.pageSignal.setVisibility(0);
-            if (z) {
-                playSlideAnimation(this.pageSignal, z2);
-                return;
-            }
-            return;
-        }
-        this.tabBtnExtra.setBackground(makeRoundedBg("#2E7D32", 14.0f));
-        this.tabBtnExtra.setTextColor(-1);
-        this.tabBtnSignal.setBackground(makeRoundedBg("#00000000", 14.0f));
-        this.tabBtnSignal.setTextColor(Color.parseColor("#B8AFA6"));
-        this.pageSignal.setVisibility(8);
-        this.pageExtra.setVisibility(0);
-        if (z) {
-            playSlideAnimation(this.pageExtra, z2);
-        }
-    }
 
     private void playSlideAnimation(View view, boolean z) {
         AnimationSet animationSet = new AnimationSet(true);
