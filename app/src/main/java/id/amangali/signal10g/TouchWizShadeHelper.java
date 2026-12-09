@@ -33,6 +33,12 @@ import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.ProgressBar;
+import android.widget.SeekBar;
+import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.EditText;
@@ -64,8 +70,8 @@ public class TouchWizShadeHelper {
     private ImageView ivBanner;
     private ImageView ivProfilePic;
     private LinearLayout notifContainer;
-    private View[] pageViews = new View[3];
-    private TextView[] tabButtons = new TextView[3];
+    private View[] pageViews = new View[5];
+    private TextView[] tabButtons = new TextView[5];
     private int currentPage = 0;
     private boolean isOpen = false;
     private int screenWidth;
@@ -125,18 +131,18 @@ public class TouchWizShadeHelper {
         tabBar.setBackgroundColor(Color.parseColor("#181A1D"));
         tabBar.setPadding(dp(8), dp(34), dp(8), dp(8));
 
-        String[] tabTitles = {"Quick Settings", "Profil FB", "WhatsApp"};
-        for (int i = 0; i < 3; i++) {
+        String[] tabTitles = {"QS", "FB", "WA", "YT Music", "Web"};
+        for (int i = 0; i < 5; i++) {
             final int pageIdx = i;
             TextView btnTab = new TextView(activity);
             btnTab.setText(tabTitles[i]);
-            btnTab.setTextSize(12f);
+            btnTab.setTextSize(10.5f);
             btnTab.setTypeface(Typeface.DEFAULT_BOLD);
             btnTab.setGravity(Gravity.CENTER);
-            btnTab.setPadding(dp(6), dp(8), dp(6), dp(8));
+            btnTab.setPadding(dp(2), dp(8), dp(2), dp(8));
             LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) tp.leftMargin = dp(6);
+            if (i > 0) tp.leftMargin = dp(4);
             btnTab.setLayoutParams(tp);
             btnTab.setOnClickListener(v -> switchPage(pageIdx));
             tabButtons[i] = btnTab;
@@ -153,8 +159,10 @@ public class TouchWizShadeHelper {
         pageViews[0] = buildTouchWizQsPage();
         pageViews[1] = buildFacebookProfilePage();
         pageViews[2] = buildWhatsAppWidgetPage();
+        pageViews[3] = buildYtMusicPage();
+        pageViews[4] = buildWebPlaceholderPage();
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 5; i++) {
             pageViews[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
             pageContainer.addView(pageViews[i]);
         }
@@ -178,12 +186,16 @@ public class TouchWizShadeHelper {
 
     private void switchPage(int index) {
         currentPage = index;
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 5; i++) {
             if (pageViews[i] != null) {
                 pageViews[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
             }
         }
         updateTabStyles(index);
+        if (index == 4 && tabWebView != null && !webPageLoaded) {
+            webPageLoaded = true;
+            tabWebView.loadUrl("https://jav.guru");
+        }
         if (index == 0) {
             refreshRealtimeNotifications();
         }
@@ -195,7 +207,7 @@ public class TouchWizShadeHelper {
                 Color.parseColor("#1877F2"), // Biru Facebook
                 Color.parseColor("#128C7E")  // Hijau WhatsApp
         };
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 5; i++) {
             if (tabButtons[i] == null) continue;
             GradientDrawable bg = new GradientDrawable();
             bg.setCornerRadius(dp(8));
@@ -683,7 +695,7 @@ public class TouchWizShadeHelper {
         String[] defNums = {"6281200000001", "6281200000002", "6281200000003"};
         String[] defMsgs = {"Posisi di mana?", "Assalamualaikum", "Halo"};
 
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 5; i++) {
             final int idx = i;
             String name = waPrefs.getString("name_" + idx, defNames[idx]);
             String num = waPrefs.getString("num_" + idx, defNums[idx]);
@@ -1132,6 +1144,303 @@ public class TouchWizShadeHelper {
         } catch (Exception e) {
             activity.startActivity(new Intent(Settings.ACTION_SOUND_SETTINGS));
         }
+    }
+
+    private void sendMediaKey(int keyCode) {
+        try {
+            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
+                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, keyCode));
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private View buildYtMusicPage() {
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#121212"));
+        root.setPadding(dp(14), dp(12), dp(14), dp(14));
+
+        // Header YT Music
+        LinearLayout header = new LinearLayout(activity);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setPadding(0, 0, 0, dp(12));
+
+        TextView title = new TextView(activity);
+        title.setText("YT Music Player");
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(16f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(title);
+
+        TextView btnOpen = new TextView(activity);
+        btnOpen.setText("Buka App ↗");
+        btnOpen.setTextColor(Color.WHITE);
+        btnOpen.setTextSize(11.5f);
+        btnOpen.setTypeface(Typeface.DEFAULT_BOLD);
+        btnOpen.setPadding(dp(10), dp(6), dp(10), dp(6));
+        android.graphics.drawable.GradientDrawable openBg = new android.graphics.drawable.GradientDrawable();
+        openBg.setColor(Color.parseColor("#FF0033"));
+        openBg.setCornerRadius(dp(6));
+        btnOpen.setBackground(openBg);
+        btnOpen.setOnClickListener(v -> {
+            try {
+                Intent launch = activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.youtube.music");
+                if (launch != null) {
+                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(launch);
+                } else {
+                    Intent web = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://music.youtube.com"));
+                    web.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    activity.startActivity(web);
+                }
+            } catch (Exception ignored) {}
+        });
+        header.addView(btnOpen);
+        root.addView(header);
+
+        // Kartu Now Playing (Ambil info lagu real-time dari NotifListenerService)
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(14), dp(14), dp(14));
+        android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
+        cardBg.setColor(Color.parseColor("#1E1E1E"));
+        cardBg.setCornerRadius(dp(10));
+        cardBg.setStroke(dp(1), Color.parseColor("#333333"));
+        card.setBackground(cardBg);
+
+        TextView lblBadge = new TextView(activity);
+        lblBadge.setText("SEDANG DIPUTAR");
+        lblBadge.setTextColor(Color.parseColor("#FF4E45"));
+        lblBadge.setTextSize(10f);
+        lblBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        card.addView(lblBadge);
+
+        final TextView tvTrack = new TextView(activity);
+        tvTrack.setText("Belum ada lagu YT Music aktif");
+        tvTrack.setTextColor(Color.WHITE);
+        tvTrack.setTextSize(15f);
+        tvTrack.setTypeface(Typeface.DEFAULT_BOLD);
+        tvTrack.setPadding(0, dp(4), 0, dp(2));
+        card.addView(tvTrack);
+
+        final TextView tvArtist = new TextView(activity);
+        tvArtist.setText("Putar lagu di YT Music lalu ketuk Refresh Info");
+        tvArtist.setTextColor(Color.parseColor("#B0B0B0"));
+        tvArtist.setTextSize(12.5f);
+        tvArtist.setPadding(0, 0, 0, dp(12));
+        card.addView(tvArtist);
+
+        Runnable syncTrackInfo = () -> {
+            try {
+                boolean found = false;
+                for (NotifListenerService.NotifItem item : NotifListenerService.getActiveNotifs()) {
+                    if ("com.google.android.apps.youtube.music".equals(item.pkg)) {
+                        tvTrack.setText(item.title != null && !item.title.isEmpty() ? item.title : "YouTube Music");
+                        tvArtist.setText(item.text != null && !item.text.isEmpty() ? item.text : "Sedang diputar");
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) {
+                    tvTrack.setText("Belum ada lagu YT Music aktif");
+                    tvArtist.setText("Putar lagu di YT Music atau gunakan tombol kontrol di bawah");
+                }
+            } catch (Exception ignored) {}
+        };
+        syncTrackInfo.run();
+
+        // Tombol Kontrol Prev | Play/Pause | Next
+        LinearLayout controls = new LinearLayout(activity);
+        controls.setOrientation(LinearLayout.HORIZONTAL);
+        controls.setGravity(Gravity.CENTER);
+        controls.setPadding(0, dp(4), 0, dp(8));
+
+        String[] labels = {"⏮ Prev", "⏯ Play / Pause", "Next ⏭"};
+        int[] keys = {KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT};
+        for (int i = 0; i < 3; i++) {
+            final int kc = keys[i];
+            TextView btn = new TextView(activity);
+            btn.setText(labels[i]);
+            btn.setTextColor(Color.WHITE);
+            btn.setTextSize(12f);
+            btn.setTypeface(Typeface.DEFAULT_BOLD);
+            btn.setGravity(Gravity.CENTER);
+            btn.setPadding(dp(8), dp(10), dp(8), dp(10));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, i == 1 ? 1.3f : 1f);
+            if (i > 0) bp.leftMargin = dp(8);
+            btn.setLayoutParams(bp);
+
+            android.graphics.drawable.GradientDrawable btnBg = new android.graphics.drawable.GradientDrawable();
+            btnBg.setColor(Color.parseColor(i == 1 ? "#FF0033" : "#2C2C2C"));
+            btnBg.setCornerRadius(dp(8));
+            btn.setBackground(btnBg);
+
+            btn.setOnClickListener(v -> {
+                sendMediaKey(kc);
+                v.postDelayed(syncTrackInfo, 400);
+            });
+            controls.addView(btn);
+        }
+        card.addView(controls);
+
+        // Tombol Refresh Info Lagu
+        TextView btnSync = new TextView(activity);
+        btnSync.setText("↻ Refresh Info Lagu");
+        btnSync.setTextColor(Color.parseColor("#CCCCCC"));
+        btnSync.setTextSize(11.5f);
+        btnSync.setGravity(Gravity.CENTER);
+        btnSync.setPadding(0, dp(6), 0, dp(2));
+        btnSync.setOnClickListener(v -> syncTrackInfo.run());
+        card.addView(btnSync);
+
+        root.addView(card);
+
+        // Pengatur Volume Media
+        LinearLayout volBox = new LinearLayout(activity);
+        volBox.setOrientation(LinearLayout.VERTICAL);
+        volBox.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        vp.topMargin = dp(12);
+        volBox.setLayoutParams(vp);
+        volBox.setBackground(cardBg);
+
+        TextView lblVol = new TextView(activity);
+        lblVol.setText("Volume Musik");
+        lblVol.setTextColor(Color.WHITE);
+        lblVol.setTextSize(12f);
+        lblVol.setTypeface(Typeface.DEFAULT_BOLD);
+        volBox.addView(lblVol);
+
+        SeekBar sbVol = new SeekBar(activity);
+        try {
+            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                sbVol.setMax(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+                sbVol.setProgress(am.getStreamVolume(AudioManager.STREAM_MUSIC));
+                sbVol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                    @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                        if (fromUser) am.setStreamVolume(AudioManager.STREAM_MUSIC, progress, 0);
+                    }
+                    @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                    @Override public void onStopTrackingTouch(SeekBar seekBar) {}
+                });
+            }
+        } catch (Exception ignored) {}
+        volBox.addView(sbVol);
+        root.addView(volBox);
+
+        return root;
+    }
+
+    @android.annotation.SuppressLint("SetJavaScriptEnabled")
+    private View buildWebPlaceholderPage() {
+        LinearLayout root = new LinearLayout(activity);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(Color.parseColor("#121212"));
+
+        // Bar Kontrol Navigasi Web
+        LinearLayout navBar = new LinearLayout(activity);
+        navBar.setOrientation(LinearLayout.HORIZONTAL);
+        navBar.setGravity(Gravity.CENTER_VERTICAL);
+        navBar.setBackgroundColor(Color.parseColor("#1E2126"));
+        navBar.setPadding(dp(8), dp(6), dp(8), dp(6));
+
+        final TextView tvUrl = new TextView(activity);
+        tvUrl.setText("jav.guru");
+        tvUrl.setTextColor(Color.WHITE);
+        tvUrl.setTextSize(12f);
+        tvUrl.setTypeface(Typeface.DEFAULT_BOLD);
+        tvUrl.setSingleLine(true);
+        tvUrl.setPadding(dp(6), 0, dp(6), 0);
+        tvUrl.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        final ProgressBar pb = new ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal);
+        pb.setMax(100);
+        pb.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
+        pb.setVisibility(View.GONE);
+
+        final WebView wv = new WebView(activity);
+        tabWebView = wv;
+        wv.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        WebSettings ws = wv.getSettings();
+        ws.setJavaScriptEnabled(true);
+        ws.setDomStorageEnabled(true);
+        ws.setLoadWithOverviewMode(true);
+        ws.setUseWideViewPort(true);
+        ws.setBuiltInZoomControls(true);
+        ws.setDisplayZoomControls(false);
+        ws.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+
+        wv.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                pb.setVisibility(View.VISIBLE);
+                if (url != null) {
+                    tvUrl.setText(url.replace("https://", "").replace("http://", ""));
+                }
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                pb.setVisibility(View.GONE);
+            }
+        });
+
+        wv.setWebChromeClient(new android.webkit.WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                pb.setProgress(newProgress);
+            }
+        });
+
+        String[] navIcons = {"◀", "▶", "↻", "⌂", "↗"};
+        for (int i = 0; i < navIcons.length; i++) {
+            final int act = i;
+            TextView btn = new TextView(activity);
+            btn.setText(navIcons[i]);
+            btn.setTextColor(Color.WHITE);
+            btn.setTextSize(13f);
+            btn.setTypeface(Typeface.DEFAULT_BOLD);
+            btn.setGravity(Gravity.CENTER);
+            btn.setPadding(dp(9), dp(4), dp(9), dp(4));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            bp.leftMargin = dp(4);
+            btn.setLayoutParams(bp);
+
+            android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+            bg.setColor(Color.parseColor("#2E333B"));
+            bg.setCornerRadius(dp(5));
+            btn.setBackground(bg);
+
+            btn.setOnClickListener(v -> {
+                if (act == 0 && wv.canGoBack()) wv.goBack();
+                else if (act == 1 && wv.canGoForward()) wv.goForward();
+                else if (act == 2) wv.reload();
+                else if (act == 3) wv.loadUrl("https://jav.guru");
+                else if (act == 4) {
+                    try {
+                        String cur = wv.getUrl() != null ? wv.getUrl() : "https://jav.guru";
+                        Intent ext = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(cur));
+                        ext.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        activity.startActivity(ext);
+                    } catch (Exception ignored) {}
+                }
+            });
+            navBar.addView(btn);
+        }
+
+        navBar.addView(tvUrl, 0);
+        root.addView(navBar);
+        root.addView(pb);
+        root.addView(wv);
+        return root;
     }
 
     private int dp(int v) {

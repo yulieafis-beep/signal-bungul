@@ -3,6 +3,7 @@
 
     <queries>
         <package android:name="com.whatsapp" />
+        <package android:name="com.google.android.apps.youtube.music" />
         <package android:name="com.whatsapp.w4b" />
         <package android:name="com.facebook.katana" />
         <package android:name="com.facebook.lite" />
