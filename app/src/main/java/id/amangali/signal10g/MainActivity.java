@@ -119,10 +119,43 @@ public class MainActivity extends Activity {
     }
 
     private void switchTab(int i, boolean z) {
-        int i2 = this.currentTab;
-        if (i == i2 && z) {
-            return;
+        if (i < 0) i = 0;
+        if (i > 5) i = 5;
+        int prev = this.currentTab;
+        if (i == prev && z) return;
+        boolean forward = i > prev;
+        this.currentTab = i;
+
+        android.view.View[] pages = new android.view.View[]{
+            this.pageSignal, this.pageExtra, pageFb, pageWa, pageYt, pageJav
+        };
+        for (int idx = 0; idx < pages.length; idx++) {
+            if (pages[idx] != null) {
+                if (idx == i) {
+                    pages[idx].setVisibility(android.view.View.VISIBLE);
+                    if (z) playSlideAnimation(pages[idx], forward);
+                } else {
+                    pages[idx].setVisibility(android.view.View.GONE);
+                }
+            }
         }
+
+        if (liveApplyBtnRef != null) {
+            liveApplyBtnRef.setVisibility(i <= 1 ? android.view.View.VISIBLE : android.view.View.GONE);
+        }
+
+        for (int idx = 0; idx < sixTabs.length; idx++) {
+            if (sixTabs[idx] != null) {
+                if (idx == i) {
+                    sixTabs[idx].setBackground(makeRoundedBg("#2E7D32", 14.0f));
+                    sixTabs[idx].setTextColor(-1);
+                } else {
+                    sixTabs[idx].setBackground(makeRoundedBg("#00000000", 14.0f));
+                    sixTabs[idx].setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
+                }
+            }
+        }
+    }
         boolean z2 = i > i2;
         this.currentTab = i;
         if (i == 0) {
@@ -239,7 +272,35 @@ public class MainActivity extends Activity {
         });
         linearLayout4.addView(this.tabBtnSignal);
         linearLayout4.addView(this.tabBtnExtra);
-        linearLayout.addView(linearLayout4);
+        android.widget.HorizontalScrollView topTabScroll = new android.widget.HorizontalScrollView(this);
+        topTabScroll.setHorizontalScrollBarEnabled(false);
+        topTabScroll.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+
+        android.widget.LinearLayout sixTabRow = new android.widget.LinearLayout(this);
+        sixTabRow.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        sixTabRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        sixTabRow.setPadding(8, 6, 8, 6);
+
+        String[] sixTitles = {"SIGNAL", "NETSPEED", "FB", "WA", "YT MUSIC", "JAV"};
+        final android.widget.TextView[] sixTabs = new android.widget.TextView[6];
+        for (int tIdx = 0; tIdx < 6; tIdx++) {
+            final int targetIdx = tIdx;
+            android.widget.TextView tvTab = new android.widget.TextView(this);
+            tvTab.setText(sixTitles[tIdx]);
+            tvTab.setTextSize(11.5f);
+            tvTab.setTypeface(null, android.graphics.Typeface.BOLD);
+            tvTab.setGravity(android.view.Gravity.CENTER);
+            tvTab.setSingleLine(true);
+            tvTab.setPadding(28, 18, 28, 18);
+            LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-2, -2);
+            if (tIdx > 0) tLp.leftMargin = 12;
+            tvTab.setLayoutParams(tLp);
+            tvTab.setOnClickListener(v -> switchTab(targetIdx, true));
+            sixTabs[tIdx] = tvTab;
+            sixTabRow.addView(tvTab);
+        }
+        topTabScroll.addView(sixTabRow);
+        linearLayout.addView(topTabScroll);
         FrameLayout frameLayout = new FrameLayout(this);
         frameLayout.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
         ScrollView scrollView = new ScrollView(this);
@@ -454,6 +515,25 @@ public class MainActivity extends Activity {
         this.pageExtra.addView(linearLayout8);
         frameLayout.addView(this.pageSignal);
         frameLayout.addView(this.pageExtra);
+        android.view.View pageFb = shadeHelper.createFbPage();
+        android.view.View pageWa = shadeHelper.createWaPage();
+        android.view.View pageYt = shadeHelper.createYtMusicPageWithArtBg();
+        android.view.View pageJav = shadeHelper.createJavPage();
+
+        android.view.View[] allSixPages = new android.view.View[6];
+        allSixPages[0] = this.pageSignal;
+        allSixPages[1] = this.pageExtra;
+        allSixPages[2] = pageFb;
+        allSixPages[3] = pageWa;
+        allSixPages[4] = pageYt;
+        allSixPages[5] = pageJav;
+
+        for (int pIdx = 2; pIdx < 6; pIdx++) {
+            if (allSixPages[pIdx] != null) {
+                allSixPages[pIdx].setVisibility(android.view.View.GONE);
+                frameLayout.addView(allSixPages[pIdx]);
+            }
+        }
         linearLayout.addView(frameLayout);
         Button buttonMakePillButton9 = makePillButton("TERAPKAN LANGSUNG (LIVE APPLY)", "#2E7D32", "#FFFFFF");
         buttonMakePillButton9.setTextSize(14.5f);
@@ -467,6 +547,7 @@ public class MainActivity extends Activity {
                 MainActivity.this.lambda$onCreate$11(editText, editText2, prefs, seekBar, iArr4, checkBox, checkBox2, iArr2, iArr3, checkBox3, seekBar2, view);
             }
         });
+        final android.view.View liveApplyBtnRef = buttonMakePillButton9;
         linearLayout.addView(buttonMakePillButton9);
         shadeHelper = new TouchWizShadeHelper(this);
         if (this.pageExtra != null) {
