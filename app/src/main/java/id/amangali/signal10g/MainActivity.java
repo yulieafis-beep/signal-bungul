@@ -305,7 +305,7 @@ public class MainActivity extends Activity {
 
             @Override // android.widget.SeekBar.OnSeekBarChangeListener
             public void onStopTrackingTouch(SeekBar seekBar2) {
-                prefs.edit().putInt("custom_signal_size", seekBar2.getProgress() + 50).apply(); syncLivePropsToTmp(sharedPreferences);
+                prefs.edit().putInt("custom_signal_size", seekBar2.getProgress() + 50).apply(); syncLivePropsToTmp(prefs);
                 MainActivity.this.notifyLiveUpdate();
             }
         });
@@ -441,7 +441,7 @@ public class MainActivity extends Activity {
 
             @Override // android.widget.SeekBar.OnSeekBarChangeListener
             public void onStopTrackingTouch(SeekBar seekBar3) {
-                prefs.edit().putInt("net_speed_size", seekBar3.getProgress() + 7).apply(); syncLivePropsToTmp(sharedPreferences);
+                prefs.edit().putInt("net_speed_size", seekBar3.getProgress() + 7).apply(); syncLivePropsToTmp(prefs);
                 MainActivity.this.notifyLiveUpdate();
             }
         });
