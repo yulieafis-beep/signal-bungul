@@ -164,7 +164,7 @@ public class TouchWizShadeHelper {
         pageViews[3] = buildYtMusicPage();
         pageViews[4] = buildWebPlaceholderPage();
 
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 3; i++) {
             pageViews[i].setVisibility(i == 0 ? View.VISIBLE : View.GONE);
             pageContainer.addView(pageViews[i]);
         }
@@ -188,7 +188,7 @@ public class TouchWizShadeHelper {
 
     private void switchPage(int index) {
         currentPage = index;
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 3; i++) {
             if (pageViews[i] != null) {
                 pageViews[i].setVisibility(i == index ? View.VISIBLE : View.GONE);
             }
@@ -209,7 +209,7 @@ public class TouchWizShadeHelper {
                 Color.parseColor("#1877F2"), // Biru Facebook
                 Color.parseColor("#128C7E")  // Hijau WhatsApp
         };
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 3; i++) {
             if (tabButtons[i] == null) continue;
             GradientDrawable bg = new GradientDrawable();
             bg.setCornerRadius(dp(8));
@@ -697,7 +697,7 @@ public class TouchWizShadeHelper {
         String[] defNums = {"6281200000001", "6281200000002", "6281200000003"};
         String[] defMsgs = {"Posisi di mana?", "Assalamualaikum", "Halo"};
 
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 3; i++) {
             final int idx = i;
             String name = waPrefs.getString("name_" + idx, defNames[idx]);
             String num = waPrefs.getString("num_" + idx, defNums[idx]);
