@@ -128,14 +128,13 @@ public class MainActivity extends Activity {
         return button;
     }
 
-    private android.graphics.drawable.Drawable makeDockCustomIcon(int idx) {
+        private android.graphics.drawable.Drawable makeDockCustomIcon(int idx) {
         int size = 64;
         android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
         android.graphics.Canvas c = new android.graphics.Canvas(bmp);
         android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
         if (idx == 0) {
-            // QS: 2x2 grid tiles
             p.setColor(android.graphics.Color.parseColor("#66BB6A"));
             float r = 5f;
             c.drawRoundRect(new android.graphics.RectF(8, 8, 29, 29), r, r, p);
@@ -143,7 +142,6 @@ public class MainActivity extends Activity {
             c.drawRoundRect(new android.graphics.RectF(8, 35, 29, 56), r, r, p);
             c.drawRoundRect(new android.graphics.RectF(35, 35, 56, 56), r, r, p);
         } else if (idx == 1) {
-            // FB: lingkaran biru + huruf f
             p.setColor(android.graphics.Color.parseColor("#1877F2"));
             c.drawCircle(32, 32, 24, p);
             p.setColor(android.graphics.Color.WHITE);
@@ -152,7 +150,6 @@ public class MainActivity extends Activity {
             p.setTextAlign(android.graphics.Paint.Align.CENTER);
             c.drawText("f", 33, 44, p);
         } else if (idx == 2) {
-            // WA: lingkaran hijau + gagang telepon putih
             p.setColor(android.graphics.Color.parseColor("#25D366"));
             c.drawCircle(32, 32, 24, p);
             p.setColor(android.graphics.Color.WHITE);
@@ -161,7 +158,6 @@ public class MainActivity extends Activity {
             p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
             c.drawArc(new android.graphics.RectF(18, 18, 46, 46), 135, 180, false, p);
         } else if (idx == 3) {
-            // YT MUSIC: lingkaran merah + segitiga play putih
             p.setColor(android.graphics.Color.parseColor("#FF0033"));
             c.drawCircle(32, 32, 24, p);
             p.setColor(android.graphics.Color.WHITE);
@@ -172,7 +168,6 @@ public class MainActivity extends Activity {
             tri.close();
             c.drawPath(tri, p);
         } else {
-            // JAV: lingkaran globe + garis bujur/lintang
             p.setColor(android.graphics.Color.parseColor("#4FC3F7"));
             p.setStyle(android.graphics.Paint.Style.STROKE);
             p.setStrokeWidth(4.5f);
@@ -180,7 +175,10 @@ public class MainActivity extends Activity {
             c.drawLine(10, 32, 54, 32, p);
             c.drawOval(new android.graphics.RectF(21, 10, 43, 54), p);
         }
-        return new android.graphics.drprivate void switchTab(int i, boolean z) {
+        return new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+    }
+
+    private void switchTab(int i, boolean z) {
         if (i < 0) i = 0;
         if (i > 6) i = 6;
         int prev = this.currentTab;
@@ -244,12 +242,7 @@ public class MainActivity extends Activity {
         }
     }
 
-    ve ? 1.0f : 0.78f);
-            }
-        }
-    }
-
-    private void playSlideAnimation(View view, boolean z) {
+private void playSlideAnimation(View view, boolean z) {
         AnimationSet animationSet = new AnimationSet(true);
         animationSet.setInterpolator(new DecelerateInterpolator());
         animationSet.setDuration(240L);
