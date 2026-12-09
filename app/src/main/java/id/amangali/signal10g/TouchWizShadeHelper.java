@@ -71,6 +71,8 @@ public class TouchWizShadeHelper {
     private ImageView ivProfilePic;
     private LinearLayout notifContainer;
     private View[] pageViews = new View[5];
+    private WebView tabWebView;
+    private boolean webPageLoaded = false;
     private TextView[] tabButtons = new TextView[5];
     private int currentPage = 0;
     private boolean isOpen = false;
@@ -1237,7 +1239,7 @@ public class TouchWizShadeHelper {
         Runnable syncTrackInfo = () -> {
             try {
                 boolean found = false;
-                for (NotifListenerService.NotifItem item : NotifListenerService.getActiveNotifs()) {
+                for (NotifListenerService.NotifEntry item : NotifListenerService.getCurrentNotifications()) {
                     if ("com.google.android.apps.youtube.music".equals(item.pkg)) {
                         tvTrack.setText(item.title != null && !item.title.isEmpty() ? item.title : "YouTube Music");
                         tvArtist.setText(item.text != null && !item.text.isEmpty() ? item.text : "Sedang diputar");
