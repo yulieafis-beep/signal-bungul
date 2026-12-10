@@ -1582,6 +1582,96 @@ public class TouchWizShadeHelper {
         });
         volCard.addView(seekVol);
 
+        // Playlist / Queue Section inside YT Music Card
+        LinearLayout plBox = new LinearLayout(activity);
+        plBox.setOrientation(LinearLayout.VERTICAL);
+        plBox.setBackground(makeA17CardBg("#161312", 18f, "#292524"));
+        plBox.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams plLp = new LinearLayout.LayoutParams(-1, -2);
+        plLp.topMargin = dp(12);
+        plBox.setLayoutParams(plLp);
+
+        LinearLayout plHeader = new LinearLayout(activity);
+        plHeader.setOrientation(LinearLayout.HORIZONTAL);
+        plHeader.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams plhLp = new LinearLayout.LayoutParams(-1, -2);
+        plhLp.bottomMargin = dp(8);
+        plHeader.setLayoutParams(plhLp);
+
+        TextView tvPlTitle = new TextView(activity);
+        tvPlTitle.setText("PLAYLIST / ANTREAN TERPUTAR");
+        tvPlTitle.setTextColor(android.graphics.Color.parseColor("#F5EFEA"));
+        tvPlTitle.setTextSize(12f);
+        tvPlTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvPlTitle.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+        plHeader.addView(tvPlTitle);
+
+        android.widget.Button btnLib = new android.widget.Button(activity);
+        btnLib.setText("LIBRARY");
+        btnLib.setAllCaps(true);
+        btnLib.setTextSize(10.5f);
+        btnLib.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnLib.setTextColor(android.graphics.Color.parseColor("#FB7185"));
+        btnLib.setBackground(makeA17CardBg("#262220", 12f, "#3A3430"));
+        btnLib.setPadding(dp(10), dp(4), dp(10), dp(4));
+        btnLib.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://music.youtube.com/library/playlists"));
+                    it.setPackage("com.google.android.apps.youtube.music");
+                    activity.startActivity(it);
+                } catch (Exception e) {
+                    try {
+                        activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://music.youtube.com/library/playlists")));
+                    } catch (Exception ignored) {}
+                }
+            }
+        });
+        plHeader.addView(btnLib);
+        plBox.addView(plHeader);
+
+        final LinearLayout plList = new LinearLayout(activity);
+        plList.setOrientation(LinearLayout.VERTICAL);
+        plBox.addView(plList);
+
+        String[] sampleTracks = {
+            "Tumarima • Nina Gasentra",
+            "Aku Hanya Tersinggah • Nina Gasentra",
+            "KISINAN 2 • Lagu Terputar",
+            "Antara Benci dan Cinta • Meyda Rahma"
+        };
+        for (int idx = 0; idx < sampleTracks.length; idx++) {
+            final String itemText = sampleTracks[idx];
+            TextView row = new TextView(activity);
+            row.setText((idx + 1) + ".  " + itemText);
+            row.setTextColor(android.graphics.Color.parseColor("#E7E5E4"));
+            row.setTextSize(12f);
+            row.setSingleLine(true);
+            row.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            row.setBackground(makeA17CardBg("#1E1A18", 12f, "#2E2925"));
+            row.setPadding(dp(12), dp(9), dp(12), dp(9));
+            LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
+            if (idx > 0) rLp.topMargin = dp(6);
+            row.setLayoutParams(rLp);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    String[] parts = itemText.split(" • ", 2);
+                    android.content.SharedPreferences edSp = activity.getSharedPreferences("signal_bungul_prefs", 0);
+                    android.content.SharedPreferences.Editor ed = edSp.edit();
+                    ed.putString("yt_track_title", parts[0]);
+                    if (parts.length > 1) ed.putString("yt_track_artist", parts[1]);
+                    ed.apply();
+                    tvSong.setText(parts[0]);
+                    if (parts.length > 1) tvArtist.setText(parts[1]);
+                }
+            });
+            plList.addView(row);
+        }
+
+        card.addView(plBox);
+
         syncMediaMetadata.run();
         return sv;
     }
