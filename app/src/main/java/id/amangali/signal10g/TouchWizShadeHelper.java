@@ -1467,20 +1467,412 @@ public class TouchWizShadeHelper {
     }
 
     public View createQsPage() {
-        View embedded = buildEmbeddedTabsView();
-        if (embedded instanceof ViewGroup) {
-            ViewGroup vg = (ViewGroup) embedded;
-            if (vg.getChildCount() >= 2) {
-                View qsPanel = vg.getChildAt(1);
-                vg.removeView(qsPanel);
-                LinearLayout wrap = new LinearLayout(activity);
-                wrap.setOrientation(LinearLayout.VERTICAL);
-                wrap.setPadding(dp(10), dp(10), dp(10), dp(10));
-                wrap.addView(qsPanel);
-                return wrap;
+        final ScrollView rootScroll = new ScrollView(activity);
+        rootScroll.setFillViewport(true);
+        rootScroll.setBackgroundColor(android.graphics.Color.parseColor("#121316"));
+
+        LinearLayout mainCol = new LinearLayout(activity);
+        mainCol.setOrientation(LinearLayout.VERTICAL);
+        mainCol.setPadding(dp(12), dp(12), dp(12), dp(24));
+        rootScroll.addView(mainCol);
+
+        // Top Android 17 Shade Pill Header
+        LinearLayout topPill = new LinearLayout(activity);
+        topPill.setOrientation(LinearLayout.HORIZONTAL);
+        topPill.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        topPill.setBackground(makeA17CardBg("#1C1F26", 28f, "#2E3440"));
+        topPill.setPadding(dp(14), dp(10), dp(14), dp(10));
+        LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-1, -2);
+        topLp.bottomMargin = dp(10);
+        topPill.setLayoutParams(topLp);
+
+        TextView tvShadeTitle = new TextView(activity);
+        tvShadeTitle.setText("ANDROID 17 SHADE");
+        tvShadeTitle.setTextColor(android.graphics.Color.parseColor("#E6EAF2"));
+        tvShadeTitle.setTextSize(12f);
+        tvShadeTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvShadeTitle.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+        topPill.addView(tvShadeTitle);
+
+        String timeNow = new java.text.SimpleDateFormat("EEE, dd MMM • HH:mm", java.util.Locale.getDefault()).format(new java.util.Date());
+        TextView tvClockPill = new TextView(activity);
+        tvClockPill.setText(timeNow);
+        tvClockPill.setTextColor(android.graphics.Color.parseColor("#90CAF9"));
+        tvClockPill.setTextSize(11.5f);
+        tvClockPill.setTypeface(null, android.graphics.Typeface.BOLD);
+        topPill.addView(tvClockPill);
+        mainCol.addView(topPill);
+
+        // 2 Mode Switcher Buttons: "Notifikasi" (Layout 1) & "QS" (Layout 2)
+        LinearLayout modeBar = new LinearLayout(activity);
+        modeBar.setOrientation(LinearLayout.HORIZONTAL);
+        modeBar.setBackground(makeA17CardBg("#181A20", 22f, "#282C36"));
+        modeBar.setPadding(dp(6), dp(6), dp(6), dp(6));
+        LinearLayout.LayoutParams modeLp = new LinearLayout.LayoutParams(-1, -2);
+        modeLp.bottomMargin = dp(12);
+        modeBar.setLayoutParams(modeLp);
+
+        final Button btnNotifMode = new Button(activity);
+        btnNotifMode.setText("Notifikasi");
+        btnNotifMode.setAllCaps(false);
+        btnNotifMode.setTextSize(13f);
+        btnNotifMode.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnNotifMode.setPadding(dp(10), dp(10), dp(10), dp(10));
+        btnNotifMode.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+
+        final Button btnQsMode = new Button(activity);
+        btnQsMode.setText("QS");
+        btnQsMode.setAllCaps(false);
+        btnQsMode.setTextSize(13f);
+        btnQsMode.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnQsMode.setPadding(dp(10), dp(10), dp(10), dp(10));
+        LinearLayout.LayoutParams qsBtnLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+        qsBtnLp.leftMargin = dp(6);
+        btnQsMode.setLayoutParams(qsBtnLp);
+
+        modeBar.addView(btnNotifMode);
+        modeBar.addView(btnQsMode);
+        mainCol.addView(modeBar);
+
+        // Container frame holding Layout 1 (Notifikasi) and Layout 2 (QS)
+        FrameLayout shadeFrame = new FrameLayout(activity);
+        shadeFrame.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        mainCol.addView(shadeFrame);
+
+        // ================= LAYOUT 1: NOTIFIKASI =================
+        final LinearLayout layoutNotif = new LinearLayout(activity);
+        layoutNotif.setOrientation(LinearLayout.VERTICAL);
+        layoutNotif.setLayoutParams(new FrameLayout.LayoutParams(-1, -2));
+
+        LinearLayout notifHeader = new LinearLayout(activity);
+        notifHeader.setOrientation(LinearLayout.HORIZONTAL);
+        notifHeader.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams nhLp = new LinearLayout.LayoutParams(-1, -2);
+        nhLp.bottomMargin = dp(10);
+        notifHeader.setLayoutParams(nhLp);
+
+        TextView tvNotifHeading = new TextView(activity);
+        tvNotifHeading.setText("Notifikasi Masuk");
+        tvNotifHeading.setTextColor(android.graphics.Color.parseColor("#F1F5F9"));
+        tvNotifHeading.setTextSize(15f);
+        tvNotifHeading.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvNotifHeading.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+        notifHeader.addView(tvNotifHeading);
+
+        Button btnPermNotif = new Button(activity);
+        btnPermNotif.setText("Akses Notif");
+        btnPermNotif.setAllCaps(false);
+        btnPermNotif.setTextSize(11f);
+        btnPermNotif.setTextColor(android.graphics.Color.parseColor("#93C5FD"));
+        btnPermNotif.setBackground(makeA17CardBg("#1E293B", 16f, "#334155"));
+        btnPermNotif.setPadding(dp(12), dp(6), dp(12), dp(6));
+        btnPermNotif.setOnClickListener(v -> {
+            try {
+                activity.startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
+            } catch (Exception ignored) {}
+        });
+        notifHeader.addView(btnPermNotif);
+
+        Button btnClearNotif = new Button(activity);
+        btnClearNotif.setText("Bersihkan");
+        btnClearNotif.setAllCaps(false);
+        btnClearNotif.setTextSize(11f);
+        btnClearNotif.setTextColor(android.graphics.Color.parseColor("#FCA5A5"));
+        btnClearNotif.setBackground(makeA17CardBg("#2A1B1D", 16f, "#45272B"));
+        btnClearNotif.setPadding(dp(12), dp(6), dp(12), dp(6));
+        LinearLayout.LayoutParams clrLp = new LinearLayout.LayoutParams(-2, -2);
+        clrLp.leftMargin = dp(6);
+        btnClearNotif.setLayoutParams(clrLp);
+        notifHeader.addView(btnClearNotif);
+
+        layoutNotif.addView(notifHeader);
+
+        final LinearLayout notifListBox = new LinearLayout(activity);
+        notifListBox.setOrientation(LinearLayout.VERTICAL);
+        notifListBox.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
+        layoutNotif.addView(notifListBox);
+
+        final Runnable populateNotifCards = new Runnable() {
+            @Override
+            public void run() {
+                notifListBox.removeAllViews();
+                java.util.List<String[]> items = new java.util.ArrayList<>();
+                try {
+                    android.content.SharedPreferences sp = activity.getSharedPreferences("signal_bungul_prefs", 0);
+                    String raw = sp.getString("recent_notifications", "");
+                    if (raw != null && !raw.trim().isEmpty()) {
+                        for (String line : raw.split("\n")) {
+                            String[] parts = line.split("\|\|", 3);
+                            if (parts.length >= 2) {
+                                items.add(new String[]{parts[0], parts[1], parts.length > 2 ? parts[2] : "Baru saja"});
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+
+                if (items.isEmpty()) {
+                    items.add(new String[]{"SystemUI • Signal Bungul", "Layanan notifikasi Android 17 siap memantau notifikasi masuk.", "Aktif"});
+                    items.add(new String[]{"Quick Settings", "Ketuk tombol QS di atas untuk membuka 12 toggle cepat Android 17.", "Info"});
+                }
+
+                for (String[] row : items) {
+                    LinearLayout card = new LinearLayout(activity);
+                    card.setOrientation(LinearLayout.VERTICAL);
+                    card.setBackground(makeA17CardBg("#1B1E26", 20f, "#2B303C"));
+                    card.setPadding(dp(14), dp(12), dp(14), dp(12));
+                    LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-1, -2);
+                    cLp.bottomMargin = dp(8);
+                    card.setLayoutParams(cLp);
+
+                    LinearLayout topRow = new LinearLayout(activity);
+                    topRow.setOrientation(LinearLayout.HORIZONTAL);
+                    TextView tvApp = new TextView(activity);
+                    tvApp.setText(row[0]);
+                    tvApp.setTextColor(android.graphics.Color.parseColor("#93C5FD"));
+                    tvApp.setTextSize(11.5f);
+                    tvApp.setTypeface(null, android.graphics.Typeface.BOLD);
+                    tvApp.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+                    topRow.addView(tvApp);
+
+                    TextView tvTime = new TextView(activity);
+                    tvTime.setText(row[2]);
+                    tvTime.setTextColor(android.graphics.Color.parseColor("#94A3B8"));
+                    tvTime.setTextSize(10.5f);
+                    topRow.addView(tvTime);
+                    card.addView(topRow);
+
+                    TextView tvBody = new TextView(activity);
+                    tvBody.setText(row[1]);
+                    tvBody.setTextColor(android.graphics.Color.parseColor("#E2E8F0"));
+                    tvBody.setTextSize(13f);
+                    tvBody.setPadding(0, dp(4), 0, 0);
+                    card.addView(tvBody);
+
+                    notifListBox.addView(card);
+                }
             }
+        };
+
+        btnClearNotif.setOnClickListener(v -> {
+            try {
+                activity.getSharedPreferences("signal_bungul_prefs", 0).edit().putString("recent_notifications", "").apply();
+            } catch (Exception ignored) {}
+            notifListBox.removeAllViews();
+            LinearLayout emptyCard = new LinearLayout(activity);
+            emptyCard.setOrientation(LinearLayout.VERTICAL);
+            emptyCard.setBackground(makeA17CardBg("#1B1E26", 20f, "#2B303C"));
+            emptyCard.setPadding(dp(16), dp(18), dp(16), dp(18));
+            TextView tvEmpty = new TextView(activity);
+            tvEmpty.setText("Tidak ada notifikasi");
+            tvEmpty.setTextColor(android.graphics.Color.parseColor("#94A3B8"));
+            tvEmpty.setGravity(android.view.Gravity.CENTER);
+            tvEmpty.setTextSize(13f);
+            emptyCard.addView(tvEmpty);
+            notifListBox.addView(emptyCard);
+        });
+
+        populateNotifCards.run();
+        shadeFrame.addView(layoutNotif);
+
+        // ================= LAYOUT 2: QS (ANDROID 17 STYLE) =================
+        final LinearLayout layoutQs = new LinearLayout(activity);
+        layoutQs.setOrientation(LinearLayout.VERTICAL);
+        layoutQs.setLayoutParams(new FrameLayout.LayoutParams(-1, -2));
+
+        // Brightness Slider Pill (Android 17 Style)
+        LinearLayout brightBox = new LinearLayout(activity);
+        brightBox.setOrientation(LinearLayout.VERTICAL);
+        brightBox.setBackground(makeA17CardBg("#1B1E26", 22f, "#2B303C"));
+        brightBox.setPadding(dp(14), dp(12), dp(14), dp(12));
+        LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(-1, -2);
+        brLp.bottomMargin = dp(12);
+        brightBox.setLayoutParams(brLp);
+
+        int initBright = 140;
+        try {
+            initBright = android.provider.Settings.System.getInt(activity.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 140);
+        } catch (Exception ignored) {}
+        final TextView tvBrightLbl = new TextView(activity);
+        int pctBright = Math.max(1, Math.min(100, (initBright * 100) / 255));
+        tvBrightLbl.setText("Kecerahan Layar • " + pctBright + "%");
+        tvBrightLbl.setTextColor(android.graphics.Color.parseColor("#E2E8F0"));
+        tvBrightLbl.setTextSize(12.5f);
+        tvBrightLbl.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvBrightLbl.setPadding(0, 0, 0, dp(6));
+        brightBox.addView(tvBrightLbl);
+
+        android.widget.SeekBar seekBright = new android.widget.SeekBar(activity);
+        seekBright.setMax(255);
+        seekBright.setProgress(initBright);
+        seekBright.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
+                int pVal = Math.max(5, progress);
+                int pct = (pVal * 100) / 255;
+                tvBrightLbl.setText("Kecerahan Layar • " + pct + "%");
+                try {
+                    if (android.provider.Settings.System.canWrite(activity)) {
+                        android.provider.Settings.System.putInt(activity.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, pVal);
+                    }
+                } catch (Exception ignored) {}
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar seekBar) {}
+        });
+        brightBox.addView(seekBright);
+        layoutQs.addView(brightBox);
+
+        // 12 Quick Settings Tiles in 2-column Android 17 capsule grid
+        String[][] qsSpecs = {
+            {"Wi-Fi", "Tersambung / Pengaturan", "#2563EB", "wifi"},
+            {"Bluetooth", "Perangkat & Audio", "#2563EB", "bt"},
+            {"Data Seluler", "5G / LTE / 10G", "#16A34A", "data"},
+            {"Hotspot", "Berbagi Koneksi", "#D97706", "hotspot"},
+            {"Mode Pesawat", "Semua Radio", "#7C3AED", "airplane"},
+            {"Senter", "Flashlight Kamera", "#EA580C", "torch"},
+            {"Hemat Baterai", "Battery Saver", "#15803D", "saver"},
+            {"Jangan Ganggu", "Do Not Disturb", "#4F46E5", "dnd"},
+            {"Rotasi Layar", "Auto-Rotate", "#0891B2", "rotate"},
+            {"Mode Gelap", "Dark Theme", "#334155", "dark"},
+            {"NFC", "Tap & Pay", "#0284C7", "nfc"},
+            {"Kunci Layar", "Screen Off / Power", "#DC2626", "lock"}
+        };
+
+        final android.content.SharedPreferences qsPrefs = activity.getSharedPreferences("signal_bungul_qs_a17", 0);
+        for (int r = 0; r < qsSpecs.length; r += 2) {
+            LinearLayout rowBox = new LinearLayout(activity);
+            rowBox.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
+            rLp.bottomMargin = dp(8);
+            rowBox.setLayoutParams(rLp);
+
+            for (int c = 0; c < 2; c++) {
+                final int idx = r + c;
+                final String title = qsSpecs[idx][0];
+                final String sub = qsSpecs[idx][1];
+                final String activeHex = qsSpecs[idx][2];
+                final String key = qsSpecs[idx][3];
+                final boolean[] activeState = {qsPrefs.getBoolean("qs_" + key, idx < 3)};
+
+                final LinearLayout tile = new LinearLayout(activity);
+                tile.setOrientation(LinearLayout.VERTICAL);
+                tile.setPadding(dp(14), dp(12), dp(14), dp(12));
+                LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(0, -2, 1.0f);
+                if (c == 1) tLp.leftMargin = dp(8);
+                tile.setLayoutParams(tLp);
+
+                final TextView tvTitle = new TextView(activity);
+                tvTitle.setText(title);
+                tvTitle.setTextSize(13f);
+                tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+
+                final TextView tvStatus = new TextView(activity);
+                tvStatus.setTextSize(11f);
+                tvStatus.setPadding(0, dp(2), 0, 0);
+
+                final Runnable renderTile = new Runnable() {
+                    @Override
+                    public void run() {
+                        if (activeState[0]) {
+                            tile.setBackground(makeA17CardBg(activeHex, 24f, activeHex));
+                            tvTitle.setTextColor(android.graphics.Color.WHITE);
+                            tvStatus.setText("Aktif • " + sub);
+                            tvStatus.setTextColor(android.graphics.Color.parseColor("#F8FAFC"));
+                        } else {
+                            tile.setBackground(makeA17CardBg("#1B1E26", 24f, "#2B303C"));
+                            tvTitle.setTextColor(android.graphics.Color.parseColor("#E2E8F0"));
+                            tvStatus.setText("Nonaktif");
+                            tvStatus.setTextColor(android.graphics.Color.parseColor("#94A3B8"));
+                        }
+                    }
+                };
+                renderTile.run();
+
+                tile.addView(tvTitle);
+                tile.addView(tvStatus);
+
+                tile.setOnClickListener(v -> {
+                    activeState[0] = !activeState[0];
+                    qsPrefs.edit().putBoolean("qs_" + key, activeState[0]).apply();
+                    renderTile.run();
+                    triggerA17QsAction(key, activeState[0]);
+                });
+
+                rowBox.addView(tile);
+            }
+            layoutQs.addView(rowBox);
         }
-        return embedded;
+
+        shadeFrame.addView(layoutQs);
+
+        // Toggle between Layout 1 (Notifikasi) and Layout 2 (QS)
+        final Runnable showQsLayout = new Runnable() {
+            @Override
+            public void run() {
+                layoutQs.setVisibility(View.VISIBLE);
+                layoutNotif.setVisibility(View.GONE);
+                btnQsMode.setBackground(makeA17CardBg("#3B82F6", 18f, "#60A5FA"));
+                btnQsMode.setTextColor(android.graphics.Color.WHITE);
+                btnNotifMode.setBackground(makeA17CardBg("#00000000", 18f, "#00000000"));
+                btnNotifMode.setTextColor(android.graphics.Color.parseColor("#94A3B8"));
+            }
+        };
+
+        final Runnable showNotifLayout = new Runnable() {
+            @Override
+            public void run() {
+                populateNotifCards.run();
+                layoutNotif.setVisibility(View.VISIBLE);
+                layoutQs.setVisibility(View.GONE);
+                btnNotifMode.setBackground(makeA17CardBg("#3B82F6", 18f, "#60A5FA"));
+                btnNotifMode.setTextColor(android.graphics.Color.WHITE);
+                btnQsMode.setBackground(makeA17CardBg("#00000000", 18f, "#00000000"));
+                btnQsMode.setTextColor(android.graphics.Color.parseColor("#94A3B8"));
+            }
+        };
+
+        btnNotifMode.setOnClickListener(v -> showNotifLayout.run());
+        btnQsMode.setOnClickListener(v -> showQsLayout.run());
+
+        // Default open on Layout 2 (QS)
+        showQsLayout.run();
+        return rootScroll;
+    }
+
+    private android.graphics.drawable.GradientDrawable makeA17CardBg(String fillHex, float radiusDp, String strokeHex) {
+        android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
+        gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
+        gd.setColor(android.graphics.Color.parseColor(fillHex));
+        gd.setCornerRadius(dp(radiusDp));
+        gd.setStroke(dp(1), android.graphics.Color.parseColor(strokeHex));
+        return gd;
+    }
+
+    private void triggerA17QsAction(String key, boolean enabled) {
+        try {
+            if ("wifi".equals(key)) {
+                activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_WIFI_SETTINGS));
+            } else if ("bt".equals(key)) {
+                activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+            } else if ("airplane".equals(key)) {
+                activity.startActivity(new android.content.Intent(android.provider.Settings.ACTION_AIRPLANE_MODE_SETTINGS));
+            } else if ("hotspot".equals(key)) {
+                android.content.Intent it = new android.content.Intent();
+                it.setComponent(new android.content.ComponentName("com.android.settings", "com.android.settings.TetherSettings"));
+                activity.startActivity(it);
+            } else if ("rotate".equals(key)) {
+                if (android.provider.Settings.System.canWrite(activity)) {
+                    android.provider.Settings.System.putInt(activity.getContentResolver(), android.provider.Settings.System.ACCELEROMETER_ROTATION, enabled ? 1 : 0);
+                }
+            } else if ("torch".equals(key)) {
+                android.hardware.camera2.CameraManager cm = (android.hardware.camera2.CameraManager) activity.getSystemService(android.content.Context.CAMERA_SERVICE);
+                if (cm != null && cm.getCameraIdList().length > 0) {
+                    cm.setTorchMode(cm.getCameraIdList()[0], enabled);
+                }
+            } else if ("lock".equals(key) && enabled) {
+                Runtime.getRuntime().exec(new String[]{"su", "-c", "input keyevent 26"});
+            }
+        } catch (Exception ignored) {}
     }
 
     public View buildEmbeddedTabsView() {
