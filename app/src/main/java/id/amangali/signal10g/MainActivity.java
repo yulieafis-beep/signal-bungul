@@ -182,46 +182,76 @@ public class MainActivity extends Activity {
     }
 
     private android.graphics.drawable.Drawable makeFourDockIcon(int idx) {
-        int size = 72;
+        int size = 96;
         android.graphics.Bitmap bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888);
         android.graphics.Canvas c = new android.graphics.Canvas(bmp);
         android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
         if (idx == 0) {
             p.setColor(android.graphics.Color.parseColor("#1877F2"));
-            c.drawCircle(36, 36, 28, p);
+            c.drawCircle(48, 48, 40, p);
             p.setColor(android.graphics.Color.WHITE);
-            p.setTextSize(38f);
+            p.setTextSize(54f);
             p.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             p.setTextAlign(android.graphics.Paint.Align.CENTER);
-            c.drawText("f", 37, 50, p);
+            c.drawText("f", 49, 67, p);
         } else if (idx == 1) {
             p.setColor(android.graphics.Color.parseColor("#25D366"));
-            c.drawCircle(36, 36, 28, p);
+            c.drawCircle(48, 48, 40, p);
             p.setColor(android.graphics.Color.WHITE);
             p.setStyle(android.graphics.Paint.Style.STROKE);
-            p.setStrokeWidth(6f);
+            p.setStrokeWidth(8.5f);
             p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-            c.drawArc(new android.graphics.RectF(20, 20, 52, 52), 135, 180, false, p);
+            c.drawArc(new android.graphics.RectF(28, 28, 68, 68), 135, 180, false, p);
         } else if (idx == 2) {
             p.setColor(android.graphics.Color.parseColor("#FF0033"));
-            c.drawCircle(36, 36, 28, p);
+            c.drawCircle(48, 48, 40, p);
             p.setColor(android.graphics.Color.WHITE);
             android.graphics.Path tri = new android.graphics.Path();
-            tri.moveTo(29, 23);
-            tri.lineTo(52, 36);
-            tri.lineTo(29, 49);
+            tri.moveTo(40, 30);
+            tri.lineTo(72, 48);
+            tri.lineTo(40, 66);
             tri.close();
             c.drawPath(tri, p);
         } else {
             p.setColor(android.graphics.Color.parseColor("#4FC3F7"));
             p.setStyle(android.graphics.Paint.Style.STROKE);
-            p.setStrokeWidth(5f);
-            c.drawCircle(36, 36, 25, p);
-            c.drawLine(11, 36, 61, 36, p);
-            c.drawOval(new android.graphics.RectF(24, 11, 48, 61), p);
+            p.setStrokeWidth(7f);
+            c.drawCircle(48, 48, 36, p);
+            c.drawLine(12, 48, 84, 48, p);
+            c.drawOval(new android.graphics.RectF(30, 12, 66, 84), p);
         }
         return new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
+    }
+
+    private android.widget.Button buildLiveApplyActionButton() {
+        android.widget.Button btn = new android.widget.Button(this);
+        btn.setText("⚡ APPLY LIVE (TERAPKAN SEKARANG)");
+        btn.setAllCaps(true);
+        btn.setTextSize(12.5f);
+        btn.setTypeface(null, android.graphics.Typeface.BOLD);
+        btn.setTextColor(android.graphics.Color.WHITE);
+        btn.setBackground(makeRoundedBg("#1B5E20", 18.0f));
+        btn.setPadding(24, 22, 24, 22);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(0, 14, 0, 16);
+        btn.setLayoutParams(lp);
+        btn.setOnClickListener(new android.view.View.OnClickListener() {
+            @Override
+            public void onClick(android.view.View v) {
+                try {
+                    android.content.SharedPreferences prefs = getPrefs();
+                    if (prefs != null) {
+                        prefs.edit().putLong("last_live_apply_ts", System.currentTimeMillis()).apply();
+                    }
+                    android.content.Intent br = new android.content.Intent("id.amangali.signal10g.ACTION_APPLY_SIGNAL");
+                    br.putExtra("ts", System.currentTimeMillis());
+                    sendBroadcast(br);
+                    android.widget.Toast.makeText(MainActivity.this, "Perubahan ikon/sinyal diterapkan (Live Apply)!", android.widget.Toast.LENGTH_SHORT).show();
+                } catch (Exception ignored) {}
+            }
+        });
+        return btn;
     }
 
     private void switchTab(int i, boolean z) {
@@ -251,6 +281,7 @@ public class MainActivity extends Activity {
 
         if (liveApplyBtnRef != null) {
             liveApplyBtnRef.setVisibility(i <= 1 ? android.view.View.VISIBLE : android.view.View.GONE);
+            if (i <= 1) liveApplyBtnRef.bringToFront();
         }
 
         if (this.tabBtnSignal != null) {
@@ -611,6 +642,18 @@ private void playSlideAnimation(View view, boolean z) {
         linearLayoutMakeCardContainer3.addView(makeSubLabel("Area ini siap menampung fitur tambahan berikutnya seperti detik jam status bar, custom nama operator, atau indikator baterai."));
         linearLayout8.addView(linearLayoutMakeCardContainer3);
         this.pageExtra.addView(linearLayout8);
+                if (this.pageSignal != null) {
+            android.widget.Button liveBtn = buildLiveApplyActionButton();
+            this.liveApplyBtnRef = liveBtn;
+            if (this.pageSignal instanceof android.view.ViewGroup) {
+                android.view.ViewGroup pg = (android.view.ViewGroup) this.pageSignal;
+                if (pg.getChildCount() == 1 && pg.getChildAt(0) instanceof android.view.ViewGroup) {
+                    ((android.view.ViewGroup) pg.getChildAt(0)).addView(liveBtn);
+                } else {
+                    pg.addView(liveBtn);
+                }
+            }
+        }
         frameLayout.addView(this.pageSignal, new FrameLayout.LayoutParams(-1, -1));
         linearLayout.addView(frameLayout);
         frameLayout.addView(this.pageExtra);
@@ -651,7 +694,8 @@ private void playSlideAnimation(View view, boolean z) {
             cell.setPadding(4, 6, 4, 6);
 
             android.widget.ImageView iv = new android.widget.ImageView(this);
-            LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(56, 56);
+            LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(112, 112);
+            iLp.gravity = android.view.Gravity.CENTER;
             iLp.bottomMargin = 5;
             iv.setLayoutParams(iLp);
             iv.setImageDrawable(makeFourDockIcon(k));
@@ -664,12 +708,11 @@ private void playSlideAnimation(View view, boolean z) {
             tv.setSingleLine(true);
             tv.setGravity(android.view.Gravity.CENTER);
             tv.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
-            cell.addView(tv);
-
+            
             cell.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) { switchTab(targetTab, true); } });
             bottomNav4.addView(cell);
             dockIcons4[k] = iv;
-            dockLabels4[k] = tv;
+            
         }
         linearLayout.addView(bottomNav4);
                 setContentView(linearLayout);

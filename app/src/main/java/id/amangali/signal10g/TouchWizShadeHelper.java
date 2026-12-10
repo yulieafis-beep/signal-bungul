@@ -1163,307 +1163,281 @@ public class TouchWizShadeHelper {
     public View createJavPage() { return buildWebPlaceholderPage(); }
 
     public View createYtMusicPageWithArtBg() {
-        FrameLayout outerFrame = new FrameLayout(activity);
-        outerFrame.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        outerFrame.setBackgroundColor(Color.parseColor("#121212"));
+        ScrollView sv = new ScrollView(activity);
+        sv.setFillViewport(true);
+        sv.setBackgroundColor(android.graphics.Color.parseColor("#141210"));
 
-        // Layer 1: Background Album Art Fullscreen (dimmed & blurred)
-        final ImageView ivBgArt = new ImageView(activity);
-        ivBgArt.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        ivBgArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        ivBgArt.setAlpha(0.38f);
-        outerFrame.addView(ivBgArt);
+        LinearLayout outer = new LinearLayout(activity);
+        outer.setOrientation(LinearLayout.VERTICAL);
+        outer.setPadding(dp(14), dp(12), dp(14), dp(24));
+        sv.addView(outer);
 
-        // Layer 2: Gradient Overlay gelap agar teks & equalizer kontras
-        View scrim = new View(activity);
-        scrim.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        android.graphics.drawable.GradientDrawable scrimGrad = new android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#B3101012"), Color.parseColor("#D9121214"), Color.parseColor("#F2101012")});
-        scrim.setBackground(scrimGrad);
-        outerFrame.addView(scrim);
+        // Main YT Music Card Container
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(makeA17CardBg("#1C1917", 24f, "#2E2925"));
+        card.setPadding(dp(16), dp(16), dp(16), dp(18));
+        outer.addView(card, new LinearLayout.LayoutParams(-1, -2));
 
-        // Layer 3: Konten Pemutar Musik
-        LinearLayout root = new LinearLayout(activity);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(16), dp(14), dp(16), dp(16));
-        root.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // Top Header Row: Title + BUKA APP button
+        LinearLayout headerRow = new LinearLayout(activity);
+        headerRow.setOrientation(LinearLayout.HORIZONTAL);
+        headerRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams hLp = new LinearLayout.LayoutParams(-1, -2);
+        hLp.bottomMargin = dp(16);
+        headerRow.setLayoutParams(hLp);
 
-        // Header
-        LinearLayout header = new LinearLayout(activity);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(0, 0, 0, dp(14));
+        TextView tvTitle = new TextView(activity);
+        tvTitle.setText("YT MUSIC PLAYER");
+        tvTitle.setTextColor(android.graphics.Color.parseColor("#F5EFEA"));
+        tvTitle.setTextSize(15f);
+        tvTitle.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvTitle.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+        headerRow.addView(tvTitle);
 
-        TextView title = new TextView(activity);
-        title.setText("YT MUSIC PLAYER");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(15f);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        header.addView(title);
-
-        TextView btnOpen = new TextView(activity);
-        btnOpen.setText("BUKA APP ↗");
-        btnOpen.setTextColor(Color.WHITE);
-        btnOpen.setTextSize(10.5f);
-        btnOpen.setTypeface(Typeface.DEFAULT_BOLD);
-        btnOpen.setPadding(dp(10), dp(6), dp(10), dp(6));
-        android.graphics.drawable.GradientDrawable openBg = new android.graphics.drawable.GradientDrawable();
-        openBg.setColor(Color.parseColor("#FF0033"));
-        openBg.setCornerRadius(dp(8));
-        btnOpen.setBackground(openBg);
-        btnOpen.setOnClickListener(v -> {
-            try {
-                Intent launch = activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.youtube.music");
-                if (launch != null) {
-                    launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    activity.startActivity(launch);
-                }
-            } catch (Exception ignored) {}
-        });
-        header.addView(btnOpen);
-        root.addView(header);
-
-        // Album Art Utama (Tengah Atas) + Info Lagu
-        LinearLayout centerBox = new LinearLayout(activity);
-        centerBox.setOrientation(LinearLayout.VERTICAL);
-        centerBox.setGravity(Gravity.CENTER_HORIZONTAL);
-        centerBox.setPadding(dp(12), dp(14), dp(12), dp(14));
-        android.graphics.drawable.GradientDrawable glassCard = new android.graphics.drawable.GradientDrawable();
-        glassCard.setColor(Color.parseColor("#661C1C1E"));
-        glassCard.setCornerRadius(dp(16));
-        glassCard.setStroke(dp(1), Color.parseColor("#44FFFFFF"));
-        centerBox.setBackground(glassCard);
-
-        final ImageView ivCover = new ImageView(activity);
-        LinearLayout.LayoutParams covLp = new LinearLayout.LayoutParams(dp(136), dp(136));
-        covLp.bottomMargin = dp(12);
-        ivCover.setLayoutParams(covLp);
-        ivCover.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        android.graphics.drawable.GradientDrawable covBg = new android.graphics.drawable.GradientDrawable();
-        covBg.setColor(Color.parseColor("#2A2A2E"));
-        covBg.setCornerRadius(dp(14));
-        ivCover.setBackground(covBg);
-        ivCover.setClipToOutline(true);
-        ivCover.setImageResource(android.R.drawable.ic_media_play);
-        centerBox.addView(ivCover);
-
-        TextView lblNow = new TextView(activity);
-        lblNow.setText("● NOW PLAYING");
-        lblNow.setTextColor(Color.parseColor("#FF4E45"));
-        lblNow.setTextSize(10f);
-        lblNow.setTypeface(Typeface.DEFAULT_BOLD);
-        centerBox.addView(lblNow);
-
-        final TextView tvTrack = new TextView(activity);
-        tvTrack.setText("Belum ada lagu aktif");
-        tvTrack.setTextColor(Color.WHITE);
-        tvTrack.setTextSize(16f);
-        tvTrack.setTypeface(Typeface.DEFAULT_BOLD);
-        tvTrack.setGravity(Gravity.CENTER);
-        tvTrack.setMaxLines(2);
-        tvTrack.setPadding(dp(8), dp(4), dp(8), dp(2));
-        centerBox.addView(tvTrack);
-
-        final TextView tvArtist = new TextView(activity);
-        tvArtist.setText("Putar lagu di YT Music");
-        tvArtist.setTextColor(Color.parseColor("#D0D0D5"));
-        tvArtist.setTextSize(12.5f);
-        tvArtist.setGravity(Gravity.CENTER);
-        tvArtist.setSingleLine(true);
-        tvArtist.setPadding(0, 0, 0, dp(12));
-        centerBox.addView(tvArtist);
-
-        // Visualizer Equalizer 16-Bar
-        LinearLayout eqContainer = new LinearLayout(activity);
-        eqContainer.setOrientation(LinearLayout.HORIZONTAL);
-        eqContainer.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
-        eqLp.bottomMargin = dp(12);
-        eqContainer.setLayoutParams(eqLp);
-        eqContainer.setPadding(dp(10), dp(4), dp(10), dp(4));
-        android.graphics.drawable.GradientDrawable eqBg = new android.graphics.drawable.GradientDrawable();
-        eqBg.setColor(Color.parseColor("#55000000"));
-        eqBg.setCornerRadius(dp(10));
-        eqContainer.setBackground(eqBg);
-
-        final int barCount = 16;
-        final View[] eqBars = new View[barCount];
-        for (int b = 0; b < barCount; b++) {
-            View bar = new View(activity);
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(0, dp(6), 1f);
-            if (b > 0) blp.leftMargin = dp(4);
-            bar.setLayoutParams(blp);
-            android.graphics.drawable.GradientDrawable barBg = new android.graphics.drawable.GradientDrawable();
-            barBg.setColor(Color.parseColor(b % 2 == 0 ? "#FF0033" : "#FF758F"));
-            barBg.setCornerRadius(dp(3));
-            bar.setBackground(barBg);
-            eqBars[b] = bar;
-            eqContainer.addView(bar);
-        }
-        centerBox.addView(eqContainer);
-
-        final boolean[] isPlayingFlag = {false};
-        final java.util.Random rnd = new java.util.Random();
-        eqContainer.post(new Runnable() {
+        android.widget.Button btnOpenYt = new android.widget.Button(activity);
+        btnOpenYt.setText("BUKA APP ↗");
+        btnOpenYt.setAllCaps(true);
+        btnOpenYt.setTextSize(11f);
+        btnOpenYt.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnOpenYt.setTextColor(android.graphics.Color.WHITE);
+        btnOpenYt.setBackground(makeA17CardBg("#E11D48", 16f, "#FB7185"));
+        btnOpenYt.setPadding(dp(14), dp(7), dp(14), dp(7));
+        btnOpenYt.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void run() {
-                if (!eqContainer.isAttachedToWindow()) return;
-                AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-                boolean active = (am != null && am.isMusicActive()) || isPlayingFlag[0];
-                for (int b = 0; b < barCount; b++) {
-                    ViewGroup.LayoutParams lp = eqBars[b].getLayoutParams();
-                    lp.height = active ? dp(6 + rnd.nextInt(28)) : dp(5);
-                    eqBars[b].setLayoutParams(lp);
-                }
-                eqContainer.postDelayed(this, 150);
+            public void onClick(View v) {
+                try {
+                    android.content.Intent launch = activity.getPackageManager().getLaunchIntentForPackage("com.google.android.apps.youtube.music");
+                    if (launch == null) {
+                        launch = activity.getPackageManager().getLaunchIntentForPackage("app.revanced.android.apps.youtube.music");
+                    }
+                    if (launch != null) {
+                        activity.startActivity(launch);
+                    } else {
+                        activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://music.youtube.com")));
+                    }
+                } catch (Exception ignored) {}
             }
         });
+        headerRow.addView(btnOpenYt);
+        card.addView(headerRow);
 
-        Runnable syncTrackInfo = () -> {
-            try {
-                boolean found = false;
-                for (android.service.notification.StatusBarNotification sbn : NotifListenerService.getCurrentNotifications()) {
-                    if ("com.google.android.apps.youtube.music".equals(sbn.getPackageName())) {
-                        android.app.Notification notif = sbn.getNotification();
-                        android.os.Bundle extras = notif.extras;
-                        CharSequence t = extras.getCharSequence(android.app.Notification.EXTRA_TITLE);
-                        CharSequence sub = extras.getCharSequence(android.app.Notification.EXTRA_TEXT);
-                        tvTrack.setText(t != null && t.length() > 0 ? t.toString() : "YouTube Music");
-                        tvArtist.setText(sub != null && sub.length() > 0 ? sub.toString() : "Sedang diputar");
-
-                        Bitmap artBmp = null;
-                        Object bigIcon = extras.get(android.app.Notification.EXTRA_LARGE_ICON_BIG);
-                        if (bigIcon instanceof Bitmap) {
-                            artBmp = (Bitmap) bigIcon;
-                        } else if (extras.get(android.app.Notification.EXTRA_LARGE_ICON) instanceof Bitmap) {
-                            artBmp = (Bitmap) extras.get(android.app.Notification.EXTRA_LARGE_ICON);
-                        } else if (notif.getLargeIcon() != null) {
-                            android.graphics.drawable.Drawable d = notif.getLargeIcon().loadDrawable(activity);
-                            if (d != null) {
-                                int w = Math.max(d.getIntrinsicWidth(), 128);
-                                int h = Math.max(d.getIntrinsicHeight(), 128);
-                                artBmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-                                Canvas c = new Canvas(artBmp);
-                                d.setBounds(0, 0, w, h);
-                                d.draw(c);
-                            }
-                        }
-                        if (artBmp != null) {
-                            ivCover.setImageBitmap(artBmp);
-                            // Buat versi soft-blur untuk background layout
-                            Bitmap scaled = Bitmap.createScaledBitmap(artBmp, 48, 48, true);
-                            Bitmap softBg = Bitmap.createScaledBitmap(scaled, 240, 240, true);
-                            ivBgArt.setImageBitmap(softBg);
-                        } else {
-                            ivCover.setImageResource(android.R.drawable.ic_media_play);
-                            ivBgArt.setImageDrawable(null);
-                        }
-                        found = true;
-                        isPlayingFlag[0] = true;
-                        break;
-                    }
-                }
-                if (!found) {
-                    isPlayingFlag[0] = false;
-                    tvTrack.setText("Belum ada lagu YT Music aktif");
-                    tvArtist.setText("Putar lagu di YT Music untuk memuat Album Art");
-                    ivCover.setImageResource(android.R.drawable.ic_media_play);
-                    ivBgArt.setImageDrawable(null);
-                }
-            } catch (Exception ignored) {}
-        };
-        syncTrackInfo.run();
-
-        // Tombol Kontrol Prev | Play/Pause | Next
-        LinearLayout controls = new LinearLayout(activity);
-        controls.setOrientation(LinearLayout.HORIZONTAL);
-        controls.setGravity(Gravity.CENTER);
-        controls.setPadding(0, dp(2), 0, dp(8));
-
-        String[] labels = {"⏮ PREV", "⏯ PLAY / PAUSE", "NEXT ⏭"};
-        int[] keys = {KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_NEXT};
-        for (int i = 0; i < 3; i++) {
-            final int kc = keys[i];
-            TextView btn = new TextView(activity);
-            btn.setText(labels[i]);
-            btn.setTextColor(Color.WHITE);
-            btn.setTextSize(11f);
-            btn.setTypeface(Typeface.DEFAULT_BOLD);
-            btn.setGravity(Gravity.CENTER);
-            btn.setPadding(dp(8), dp(10), dp(8), dp(10));
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, i == 1 ? 1.35f : 1f);
-            if (i > 0) bp.leftMargin = dp(8);
-            btn.setLayoutParams(bp);
-
-            android.graphics.drawable.GradientDrawable btnBg = new android.graphics.drawable.GradientDrawable();
-            btnBg.setColor(Color.parseColor(i == 1 ? "#FF0033" : "#882C2C2E"));
-            btnBg.setCornerRadius(dp(10));
-            btn.setBackground(btnBg);
-
-            btn.setOnClickListener(v -> {
-                sendMediaKey(kc);
-                v.postDelayed(syncTrackInfo, 450);
-            });
-            controls.addView(btn);
-        }
-        centerBox.addView(controls);
-
-        TextView btnSync = new TextView(activity);
-        btnSync.setText("↻ REFRESH LAGU & BACKGROUND ART");
-        btnSync.setTextColor(Color.parseColor("#E0E0E5"));
-        btnSync.setTextSize(10.5f);
-        btnSync.setTypeface(Typeface.DEFAULT_BOLD);
-        btnSync.setGravity(Gravity.CENTER);
-        btnSync.setPadding(0, dp(4), 0, dp(2));
-        btnSync.setOnClickListener(v -> syncTrackInfo.run());
-        centerBox.addView(btnSync);
-
-        root.addView(centerBox);
-
-        // Pengatur Volume Musik
-        LinearLayout volBox = new LinearLayout(activity);
-        volBox.setOrientation(LinearLayout.VERTICAL);
-        volBox.setPadding(dp(12), dp(10), dp(12), dp(10));
-        LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        vp.topMargin = dp(12);
-        volBox.setLayoutParams(vp);
-        volBox.setBackground(glassCard);
-
-        TextView lblVol = new TextView(activity);
-        lblVol.setText("VOLUME MUSIK");
-        lblVol.setTextColor(Color.WHITE);
-        lblVol.setTextSize(11f);
-        lblVol.setTypeface(Typeface.DEFAULT_BOLD);
-        volBox.addView(lblVol);
-
-        SeekBar sbVol = new SeekBar(activity);
+        // Centered Album Art (clean, no stray empty box above)
+        ImageView ivArt = new ImageView(activity);
+        ivArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        ivArt.setBackground(makeA17CardBg("#262220", 20f, "#3A3430"));
+        ivArt.setClipToOutline(true);
+        LinearLayout.LayoutParams artLp = new LinearLayout.LayoutParams(dp(176), dp(176));
+        artLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        artLp.bottomMargin = dp(14);
+        ivArt.setLayoutParams(artLp);
         try {
-            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) {
-                sbVol.setMax(am.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
-                sbVol.setProgress(am.getStreamVolume(AudioManager.STREAM_MUSIC));
-                sbVol.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-                    @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                        if (fromUser) am.setStreamVolume(AudioManager.STREAM_MUSIC, progress, 0);
-                    }
-                    @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-                    @Override public void onStopTrackingTouch(SeekBar seekBar) {}
-                });
+            android.content.SharedPreferences sp = activity.getSharedPreferences("signal_bungul_prefs", 0);
+            String artPath = sp.getString("yt_art_path", "");
+            if (artPath != null && !artPath.isEmpty()) {
+                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(artPath);
+                if (bmp != null) ivArt.setImageBitmap(bmp);
             }
         } catch (Exception ignored) {}
-        volBox.addView(sbVol);
-        root.addView(volBox);
+        card.addView(ivArt);
 
-        outerFrame.addView(root);
-        return outerFrame;
+        // Now Playing Badge
+        TextView tvNow = new TextView(activity);
+        tvNow.setText("• NOW PLAYING");
+        tvNow.setTextColor(android.graphics.Color.parseColor("#FB7185"));
+        tvNow.setTextSize(11f);
+        tvNow.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvNow.setGravity(android.view.Gravity.CENTER);
+        LinearLayout.LayoutParams nowLp = new LinearLayout.LayoutParams(-1, -2);
+        nowLp.bottomMargin = dp(4);
+        tvNow.setLayoutParams(nowLp);
+        card.addView(tvNow);
+
+        // Song Title & Artist
+        android.content.SharedPreferences prefs = activity.getSharedPreferences("signal_bungul_prefs", 0);
+        String trackTitle = prefs.getString("yt_track_title", "Antara Benci dan Cinta");
+        String trackArtist = prefs.getString("yt_track_artist", "Meyda Rahma");
+
+        final TextView tvSong = new TextView(activity);
+        tvSong.setText(trackTitle);
+        tvSong.setTextColor(android.graphics.Color.parseColor("#F8FAFC"));
+        tvSong.setTextSize(17f);
+        tvSong.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvSong.setGravity(android.view.Gravity.CENTER);
+        tvSong.setSingleLine(true);
+        tvSong.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        card.addView(tvSong);
+
+        final TextView tvArtist = new TextView(activity);
+        tvArtist.setText(trackArtist);
+        tvArtist.setTextColor(android.graphics.Color.parseColor("#A8A29E"));
+        tvArtist.setTextSize(13f);
+        tvArtist.setGravity(android.view.Gravity.CENTER);
+        tvArtist.setSingleLine(true);
+        tvArtist.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams artTxtLp = new LinearLayout.LayoutParams(-1, -2);
+        artTxtLp.topMargin = dp(2);
+        artTxtLp.bottomMargin = dp(16);
+        tvArtist.setLayoutParams(artTxtLp);
+        card.addView(tvArtist);
+
+        // Equalizer / Visualizer Bar Row
+        LinearLayout eqBox = new LinearLayout(activity);
+        eqBox.setOrientation(LinearLayout.HORIZONTAL);
+        eqBox.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
+        eqBox.setBackground(makeA17CardBg("#151312", 16f, "#292524"));
+        eqBox.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(-1, dp(56));
+        eqLp.bottomMargin = dp(16);
+        eqBox.setLayoutParams(eqLp);
+
+        int[] barHeights = {16, 30, 22, 34, 14, 24, 24, 24, 14, 22, 30, 26, 16};
+        for (int b = 0; b < barHeights.length; b++) {
+            View bar = new View(activity);
+            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(0, dp(barHeights[b]), 1.0f);
+            if (b > 0) bLp.leftMargin = dp(5);
+            bar.setLayoutParams(bLp);
+            bar.setBackground(makeA17CardBg(b % 2 == 0 ? "#E11D48" : "#FB7185", 6f, "#00000000"));
+            eqBox.addView(bar);
+        }
+        card.addView(eqBox);
+
+        // Transport Controls: PREV | PLAY / PAUSE | NEXT
+        LinearLayout ctrlRow = new LinearLayout(activity);
+        ctrlRow.setOrientation(LinearLayout.HORIZONTAL);
+        ctrlRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(-1, -2);
+        cLp.bottomMargin = dp(10);
+        ctrlRow.setLayoutParams(cLp);
+
+        android.widget.Button btnPrev = new android.widget.Button(activity);
+        btnPrev.setText("⏮ PREV");
+        btnPrev.setAllCaps(true);
+        btnPrev.setTextSize(11.5f);
+        btnPrev.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnPrev.setTextColor(android.graphics.Color.parseColor("#E7E5E4"));
+        btnPrev.setBackground(makeA17CardBg("#262220", 16f, "#3A3430"));
+        btnPrev.setPadding(dp(8), dp(12), dp(8), dp(12));
+        btnPrev.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+        btnPrev.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+            }
+        });
+
+        android.widget.Button btnPlayPause = new android.widget.Button(activity);
+        btnPlayPause.setText("⏯ PLAY / PAUSE");
+        btnPlayPause.setAllCaps(true);
+        btnPlayPause.setTextSize(11.5f);
+        btnPlayPause.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnPlayPause.setTextColor(android.graphics.Color.WHITE);
+        btnPlayPause.setBackground(makeA17CardBg("#E11D48", 16f, "#FB7185"));
+        btnPlayPause.setPadding(dp(8), dp(12), dp(8), dp(12));
+        LinearLayout.LayoutParams ppLp = new LinearLayout.LayoutParams(0, -2, 1.25f);
+        ppLp.leftMargin = dp(8);
+        ppLp.rightMargin = dp(8);
+        btnPlayPause.setLayoutParams(ppLp);
+        btnPlayPause.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+            }
+        });
+
+        android.widget.Button btnNext = new android.widget.Button(activity);
+        btnNext.setText("NEXT ⏭");
+        btnNext.setAllCaps(true);
+        btnNext.setTextSize(11.5f);
+        btnNext.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnNext.setTextColor(android.graphics.Color.parseColor("#E7E5E4"));
+        btnNext.setBackground(makeA17CardBg("#262220", 16f, "#3A3430"));
+        btnNext.setPadding(dp(8), dp(12), dp(8), dp(12));
+        btnNext.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
+        btnNext.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT);
+            }
+        });
+
+        ctrlRow.addView(btnPrev);
+        ctrlRow.addView(btnPlayPause);
+        ctrlRow.addView(btnNext);
+        card.addView(ctrlRow);
+
+        // Refresh Song & Artwork Action
+        android.widget.Button btnRefresh = new android.widget.Button(activity);
+        btnRefresh.setText("↻ REFRESH LAGU & BACKGROUND ART");
+        btnRefresh.setAllCaps(true);
+        btnRefresh.setTextSize(11f);
+        btnRefresh.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnRefresh.setTextColor(android.graphics.Color.parseColor("#D6D3D1"));
+        btnRefresh.setBackground(makeA17CardBg("#171413", 14f, "#292524"));
+        btnRefresh.setPadding(dp(10), dp(10), dp(10), dp(10));
+        LinearLayout.LayoutParams refLp = new LinearLayout.LayoutParams(-1, -2);
+        refLp.bottomMargin = dp(14);
+        btnRefresh.setLayoutParams(refLp);
+        btnRefresh.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                android.content.SharedPreferences p2 = activity.getSharedPreferences("signal_bungul_prefs", 0);
+                tvSong.setText(p2.getString("yt_track_title", "Antara Benci dan Cinta"));
+                tvArtist.setText(p2.getString("yt_track_artist", "Meyda Rahma"));
+            }
+        });
+        card.addView(btnRefresh);
+
+        // Music Volume Card
+        LinearLayout volCard = new LinearLayout(activity);
+        volCard.setOrientation(LinearLayout.VERTICAL);
+        volCard.setBackground(makeA17CardBg("#161312", 18f, "#292524"));
+        volCard.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.addView(volCard, new LinearLayout.LayoutParams(-1, -2));
+
+        final android.media.AudioManager am = (android.media.AudioManager) activity.getSystemService(android.content.Context.AUDIO_SERVICE);
+        int maxVol = am != null ? Math.max(1, am.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)) : 15;
+        int curVol = am != null ? am.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) : 8;
+        int volPct = (curVol * 100) / maxVol;
+
+        final TextView tvVolLbl = new TextView(activity);
+        tvVolLbl.setText("VOLUME MUSIK • " + volPct + "%");
+        tvVolLbl.setTextColor(android.graphics.Color.parseColor("#E7E5E4"));
+        tvVolLbl.setTextSize(11.5f);
+        tvVolLbl.setTypeface(null, android.graphics.Typeface.BOLD);
+        tvVolLbl.setPadding(0, 0, 0, dp(6));
+        volCard.addView(tvVolLbl);
+
+        android.widget.SeekBar seekVol = new android.widget.SeekBar(activity);
+        seekVol.setMax(maxVol);
+        seekVol.setProgress(curVol);
+        seekVol.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(android.widget.SeekBar seekBar, int progress, boolean fromUser) {
+                int pct = (progress * 100) / maxVol;
+                tvVolLbl.setText("VOLUME MUSIK • " + pct + "%");
+                if (fromUser && am != null) {
+                    try {
+                        am.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, progress, 0);
+                    } catch (Exception ignored) {}
+                }
+            }
+            @Override public void onStartTrackingTouch(android.widget.SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(android.widget.SeekBar seekBar) {}
+        });
+        volCard.addView(seekVol);
+
+        return sv;
+    }
+
+    private void sendMediaKey(int keyCode) {
+        try {
+            android.media.AudioManager am = (android.media.AudioManager) activity.getSystemService(android.content.Context.AUDIO_SERVICE);
+            if (am != null) {
+                am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, keyCode));
+                am.dispatchMediaKeyEvent(new android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, keyCode));
+            }
+        } catch (Exception ignored) {}
     }
 
     public View createQsPage() {
