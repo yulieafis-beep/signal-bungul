@@ -224,6 +224,32 @@ public class MainActivity extends Activity {
         return new android.graphics.drawable.BitmapDrawable(getResources(), bmp);
     }
 
+    private void forceApplySignalNow(String labelToast) {
+        try {
+            android.content.SharedPreferences prefs = getPrefs();
+            if (prefs != null) {
+                prefs.edit().putLong("last_live_apply_ts", System.currentTimeMillis()).commit();
+            }
+            String[] actions = new String[] {
+                "id.amangali.signal10g.ACTION_APPLY_SIGNAL",
+                "id.amangali.signal10g.ACTION_REFRESH_SIGNAL",
+                "id.amangali.signalbungul.ACTION_APPLY_SIGNAL",
+                "android.intent.action.CONFIGURATION_CHANGED"
+            };
+            for (String act : actions) {
+                android.content.Intent br = new android.content.Intent(act);
+                br.putExtra("ts", System.currentTimeMillis());
+                if (prefs != null) {
+                    br.putExtra("signal_text", prefs.getString("signal_text", "5G+"));
+                }
+                sendBroadcast(br);
+            }
+            if (labelToast != null && !labelToast.isEmpty()) {
+                android.widget.Toast.makeText(MainActivity.this, labelToast, android.widget.Toast.LENGTH_SHORT).show();
+            }
+        } catch (Exception ignored) {}
+    }
+
     private android.widget.Button buildLiveApplyActionButton() {
         android.widget.Button btn = new android.widget.Button(this);
         btn.setText("⚡ APPLY LIVE (TERAPKAN SEKARANG)");
@@ -239,16 +265,7 @@ public class MainActivity extends Activity {
         btn.setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
-                try {
-                    android.content.SharedPreferences prefs = getPrefs();
-                    if (prefs != null) {
-                        prefs.edit().putLong("last_live_apply_ts", System.currentTimeMillis()).apply();
-                    }
-                    android.content.Intent br = new android.content.Intent("id.amangali.signal10g.ACTION_APPLY_SIGNAL");
-                    br.putExtra("ts", System.currentTimeMillis());
-                    sendBroadcast(br);
-                    android.widget.Toast.makeText(MainActivity.this, "Perubahan ikon/sinyal diterapkan (Live Apply)!", android.widget.Toast.LENGTH_SHORT).show();
-                } catch (Exception ignored) {}
+                forceApplySignalNow("Perubahan ikon/sinyal diterapkan langsung!");
             }
         });
         return btn;

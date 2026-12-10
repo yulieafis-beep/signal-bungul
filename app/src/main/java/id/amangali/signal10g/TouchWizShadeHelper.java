@@ -1368,26 +1368,57 @@ public class TouchWizShadeHelper {
         };
         pollHandler.postDelayed(pollRunnable, 1500L);
 
-        // Equalizer / Visualizer Bar Row
-        LinearLayout eqBox = new LinearLayout(activity);
+        // Equalizer / Visualizer Bar Row (Animated)
+        final LinearLayout eqBox = new LinearLayout(activity);
         eqBox.setOrientation(LinearLayout.HORIZONTAL);
         eqBox.setGravity(android.view.Gravity.BOTTOM | android.view.Gravity.CENTER_HORIZONTAL);
         eqBox.setBackground(makeA17CardBg("#151312", 16f, "#292524"));
         eqBox.setPadding(dp(12), dp(10), dp(12), dp(10));
-        LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(-1, dp(56));
+        LinearLayout.LayoutParams eqLp = new LinearLayout.LayoutParams(-1, dp(58));
         eqLp.bottomMargin = dp(16);
         eqBox.setLayoutParams(eqLp);
 
-        int[] barHeights = {16, 30, 22, 34, 14, 24, 24, 24, 14, 22, 30, 26, 16};
-        for (int b = 0; b < barHeights.length; b++) {
+        final int[] baseHeights = {16, 30, 22, 34, 14, 26, 32, 24, 14, 22, 30, 26, 16};
+        final View[] eqBars = new View[baseHeights.length];
+        for (int b = 0; b < baseHeights.length; b++) {
             View bar = new View(activity);
-            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(0, dp(barHeights[b]), 1.0f);
+            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(0, dp(baseHeights[b]), 1.0f);
             if (b > 0) bLp.leftMargin = dp(5);
             bar.setLayoutParams(bLp);
             bar.setBackground(makeA17CardBg(b % 2 == 0 ? "#E11D48" : "#FB7185", 6f, "#00000000"));
             eqBox.addView(bar);
+            eqBars[b] = bar;
         }
         card.addView(eqBox);
+
+        final android.os.Handler eqHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable eqAnimRunnable = new Runnable() {
+            private long tick = 0;
+            @Override
+            public void run() {
+                if (sv.getVisibility() == View.VISIBLE && sv.getWindowVisibility() == View.VISIBLE) {
+                    tick++;
+                    for (int idx = 0; idx < eqBars.length; idx++) {
+                        View vBar = eqBars[idx];
+                        if (vBar != null) {
+                            double wave = Math.sin((tick * 0.48) + (idx * 0.65));
+                            double ripple = Math.cos((tick * 0.27) - (idx * 0.42));
+                            double factor = 0.55 + 0.45 * ((wave * 0.65) + (ripple * 0.35));
+                            int minPx = dp(8);
+                            int maxPx = dp(38);
+                            int targetPx = minPx + (int) ((maxPx - minPx) * Math.max(0.0, Math.min(1.0, factor)));
+                            android.view.ViewGroup.LayoutParams lp = vBar.getLayoutParams();
+                            if (lp != null && lp.height != targetPx) {
+                                lp.height = targetPx;
+                                vBar.setLayoutParams(lp);
+                            }
+                        }
+                    }
+                }
+                eqHandler.postDelayed(this, 110L);
+            }
+        };
+        eqHandler.postDelayed(eqAnimRunnable, 110L);
 
         // Transport Controls: PREV | PLAY / PAUSE | NEXT
         LinearLayout ctrlRow = new LinearLayout(activity);
