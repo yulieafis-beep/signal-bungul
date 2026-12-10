@@ -1172,7 +1172,6 @@ public class TouchWizShadeHelper {
         outer.setPadding(dp(14), dp(12), dp(14), dp(24));
         sv.addView(outer);
 
-        // Main YT Music Card Container
         LinearLayout card = new LinearLayout(activity);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(makeA17CardBg("#1C1917", 24f, "#2E2925"));
@@ -1222,8 +1221,8 @@ public class TouchWizShadeHelper {
         headerRow.addView(btnOpenYt);
         card.addView(headerRow);
 
-        // Centered Album Art (clean, no stray empty box above)
-        ImageView ivArt = new ImageView(activity);
+        // Centered Album Art
+        final ImageView ivArt = new ImageView(activity);
         ivArt.setScaleType(ImageView.ScaleType.CENTER_CROP);
         ivArt.setBackground(makeA17CardBg("#262220", 20f, "#3A3430"));
         ivArt.setClipToOutline(true);
@@ -1231,14 +1230,6 @@ public class TouchWizShadeHelper {
         artLp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
         artLp.bottomMargin = dp(14);
         ivArt.setLayoutParams(artLp);
-        try {
-            android.content.SharedPreferences sp = activity.getSharedPreferences("signal_bungul_prefs", 0);
-            String artPath = sp.getString("yt_art_path", "");
-            if (artPath != null && !artPath.isEmpty()) {
-                android.graphics.Bitmap bmp = android.graphics.BitmapFactory.decodeFile(artPath);
-                if (bmp != null) ivArt.setImageBitmap(bmp);
-            }
-        } catch (Exception ignored) {}
         card.addView(ivArt);
 
         // Now Playing Badge
@@ -1253,13 +1244,7 @@ public class TouchWizShadeHelper {
         tvNow.setLayoutParams(nowLp);
         card.addView(tvNow);
 
-        // Song Title & Artist
-        android.content.SharedPreferences prefs = activity.getSharedPreferences("signal_bungul_prefs", 0);
-        String trackTitle = prefs.getString("yt_track_title", "Antara Benci dan Cinta");
-        String trackArtist = prefs.getString("yt_track_artist", "Meyda Rahma");
-
         final TextView tvSong = new TextView(activity);
-        tvSong.setText(trackTitle);
         tvSong.setTextColor(android.graphics.Color.parseColor("#F8FAFC"));
         tvSong.setTextSize(17f);
         tvSong.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -1269,7 +1254,6 @@ public class TouchWizShadeHelper {
         card.addView(tvSong);
 
         final TextView tvArtist = new TextView(activity);
-        tvArtist.setText(trackArtist);
         tvArtist.setTextColor(android.graphics.Color.parseColor("#A8A29E"));
         tvArtist.setTextSize(13f);
         tvArtist.setGravity(android.view.Gravity.CENTER);
@@ -1280,6 +1264,109 @@ public class TouchWizShadeHelper {
         artTxtLp.bottomMargin = dp(16);
         tvArtist.setLayoutParams(artTxtLp);
         card.addView(tvArtist);
+
+        final Runnable syncMediaMetadata = new Runnable() {
+            @Override
+            public void run() {
+                String title = null;
+                String artist = null;
+                android.graphics.Bitmap artBmp = null;
+
+                // 1. Coba baca dari Active MediaSession jika tersedia
+                try {
+                    android.media.session.MediaSessionManager msm =
+                        (android.media.session.MediaSessionManager) activity.getSystemService(android.content.Context.MEDIA_SESSION_SERVICE);
+                    if (msm != null) {
+                        android.content.ComponentName nlCn = new android.content.ComponentName(activity, "id.amangali.signal10g.NotifListenerService");
+                        java.util.List<android.media.session.MediaController> controllers = msm.getActiveSessions(nlCn);
+                        if (controllers != null && !controllers.isEmpty()) {
+                            android.media.session.MediaController activeMc = controllers.get(0);
+                            for (android.media.session.MediaController mc : controllers) {
+                                String pkg = mc.getPackageName();
+                                if (pkg != null && (pkg.contains("youtube") || pkg.contains("music"))) {
+                                    activeMc = mc;
+                                    break;
+                                }
+                            }
+                            android.media.MediaMetadata meta = activeMc.getMetadata();
+                            if (meta != null) {
+                                CharSequence t = meta.getText(android.media.MediaMetadata.METADATA_KEY_TITLE);
+                                CharSequence a = meta.getText(android.media.MediaMetadata.METADATA_KEY_ARTIST);
+                                if (a == null || a.length() == 0) {
+                                    a = meta.getText(android.media.MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
+                                }
+                                artBmp = meta.getBitmap(android.media.MediaMetadata.METADATA_KEY_ALBUM_ART);
+                                if (artBmp == null) {
+                                    artBmp = meta.getBitmap(android.media.MediaMetadata.METADATA_KEY_ART);
+                                }
+                                if (t != null && t.length() > 0) title = t.toString();
+                                if (a != null && a.length() > 0) artist = a.toString();
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+
+                // 2. Fallback ke SharedPreferences yang diupdate oleh listener/service
+                android.content.SharedPreferences sp = activity.getSharedPreferences("signal_bungul_prefs", 0);
+                if (title == null || title.isEmpty()) {
+                    title = sp.getString("yt_track_title", "Antara Benci dan Cinta");
+                } else {
+                    sp.edit().putString("yt_track_title", title).apply();
+                }
+
+                if (artist == null || artist.isEmpty()) {
+                    artist = sp.getString("yt_track_artist", "Meyda Rahma");
+                } else {
+                    sp.edit().putString("yt_track_artist", artist).apply();
+                }
+
+                tvSong.setText(title);
+                tvArtist.setText(artist);
+
+                if (artBmp != null) {
+                    ivArt.setImageBitmap(artBmp);
+                    try {
+                        java.io.File outFile = new java.io.File(activity.getCacheDir(), "yt_cover_latest.png");
+                        java.io.FileOutputStream fos = new java.io.FileOutputStream(outFile);
+                        artBmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, fos);
+                        fos.flush();
+                        fos.close();
+                        sp.edit().putString("yt_art_path", outFile.getAbsolutePath()).apply();
+                    } catch (Exception ignored) {}
+                } else {
+                    String artPath = sp.getString("yt_art_path", "");
+                    if (artPath != null && !artPath.isEmpty()) {
+                        android.graphics.Bitmap cached = android.graphics.BitmapFactory.decodeFile(artPath);
+                        if (cached != null) ivArt.setImageBitmap(cached);
+                    }
+                }
+            }
+        };
+
+        // Pantau perubahan SharedPreferences agar ketika lagu berganti di latar belakang, UI langsung ikut berubah
+        final android.content.SharedPreferences.OnSharedPreferenceChangeListener prefListener =
+            new android.content.SharedPreferences.OnSharedPreferenceChangeListener() {
+                @Override
+                public void onSharedPreferenceChanged(android.content.SharedPreferences sharedPreferences, String key) {
+                    if ("yt_track_title".equals(key) || "yt_track_artist".equals(key) || "yt_art_path".equals(key)) {
+                        activity.runOnUiThread(syncMediaMetadata);
+                    }
+                }
+            };
+        activity.getSharedPreferences("signal_bungul_prefs", 0).registerOnSharedPreferenceChangeListener(prefListener);
+
+        // Polling ringan saat tab aktif agar perpindahan lagu terdeteksi meski callback metadata tidak terpicu
+        final android.os.Handler pollHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable pollRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (sv.getVisibility() == View.VISIBLE && sv.getWindowVisibility() == View.VISIBLE) {
+                    syncMediaMetadata.run();
+                }
+                pollHandler.postDelayed(this, 1500L);
+            }
+        };
+        pollHandler.postDelayed(pollRunnable, 1500L);
 
         // Equalizer / Visualizer Bar Row
         LinearLayout eqBox = new LinearLayout(activity);
@@ -1323,6 +1410,8 @@ public class TouchWizShadeHelper {
             @Override
             public void onClick(View v) {
                 sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+                pollHandler.postDelayed(syncMediaMetadata, 350L);
+                pollHandler.postDelayed(syncMediaMetadata, 1000L);
             }
         });
 
@@ -1342,6 +1431,7 @@ public class TouchWizShadeHelper {
             @Override
             public void onClick(View v) {
                 sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+                pollHandler.postDelayed(syncMediaMetadata, 350L);
             }
         });
 
@@ -1358,6 +1448,8 @@ public class TouchWizShadeHelper {
             @Override
             public void onClick(View v) {
                 sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT);
+                pollHandler.postDelayed(syncMediaMetadata, 350L);
+                pollHandler.postDelayed(syncMediaMetadata, 1000L);
             }
         });
 
@@ -1381,9 +1473,7 @@ public class TouchWizShadeHelper {
         btnRefresh.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                android.content.SharedPreferences p2 = activity.getSharedPreferences("signal_bungul_prefs", 0);
-                tvSong.setText(p2.getString("yt_track_title", "Antara Benci dan Cinta"));
-                tvArtist.setText(p2.getString("yt_track_artist", "Meyda Rahma"));
+                syncMediaMetadata.run();
             }
         });
         card.addView(btnRefresh);
@@ -1427,6 +1517,7 @@ public class TouchWizShadeHelper {
         });
         volCard.addView(seekVol);
 
+        syncMediaMetadata.run();
         return sv;
     }
 

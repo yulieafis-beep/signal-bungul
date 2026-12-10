@@ -678,7 +678,7 @@ private void playSlideAnimation(View view, boolean z) {
         bottomNav4.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         bottomNav4.setGravity(android.view.Gravity.CENTER_VERTICAL);
         bottomNav4.setBackgroundColor(android.graphics.Color.parseColor("#1B1917"));
-        bottomNav4.setPadding(8, 12, 8, 16);
+        bottomNav4.setPadding(10, 14, 10, 76);
         bottomNav4.setLayoutParams(new LinearLayout.LayoutParams(-1, -2));
 
         dockLabels4 = new android.widget.TextView[4];
@@ -691,28 +691,34 @@ private void playSlideAnimation(View view, boolean z) {
             cell.setOrientation(android.widget.LinearLayout.VERTICAL);
             cell.setGravity(android.view.Gravity.CENTER);
             cell.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
-            cell.setPadding(4, 6, 4, 6);
+            cell.setPadding(4, 6, 4, 8);
 
             android.widget.ImageView iv = new android.widget.ImageView(this);
-            LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(112, 112);
+            LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(104, 104);
             iLp.gravity = android.view.Gravity.CENTER;
-            iLp.bottomMargin = 5;
+            iLp.bottomMargin = 6;
             iv.setLayoutParams(iLp);
             iv.setImageDrawable(makeFourDockIcon(k));
             cell.addView(iv);
 
             android.widget.TextView tv = new android.widget.TextView(this);
             tv.setText(titles4[k]);
-            tv.setTextSize(10.5f);
+            tv.setTextSize(11f);
             tv.setTypeface(null, android.graphics.Typeface.BOLD);
             tv.setSingleLine(true);
             tv.setGravity(android.view.Gravity.CENTER);
             tv.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
-            
-            cell.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) { switchTab(targetTab, true); } });
+            cell.addView(tv);
+
+            cell.setOnClickListener(new android.view.View.OnClickListener() {
+                @Override
+                public void onClick(android.view.View v) {
+                    switchTab(targetTab, true);
+                }
+            });
             bottomNav4.addView(cell);
             dockIcons4[k] = iv;
-            
+            dockLabels4[k] = tv;
         }
         linearLayout.addView(bottomNav4);
                 setContentView(linearLayout);
