@@ -227,25 +227,49 @@ public class MainActivity extends Activity {
     private void forceApplySignalNow(String labelToast) {
         try {
             android.content.SharedPreferences prefs = getPrefs();
+            String currentSig = null;
             if (prefs != null) {
-                prefs.edit().putLong("last_live_apply_ts", System.currentTimeMillis()).commit();
+                currentSig = prefs.getString("signal_text", null);
+                if (currentSig == null) {
+                    currentSig = prefs.getString("custom_signal_text", null);
+                }
+                if (currentSig == null) {
+                    currentSig = prefs.getString("signal_label", "5G+");
+                }
             }
+            if (currentSig == null || currentSig.trim().isEmpty()) {
+                currentSig = "5G+";
+            }
+
+            if (prefs != null) {
+                android.content.SharedPreferences.Editor ed = prefs.edit();
+                ed.putString("signal_text", currentSig);
+                ed.putString("custom_signal_text", currentSig);
+                ed.putLong("last_live_apply_ts", System.currentTimeMillis());
+                ed.commit();
+            }
+
             String[] actions = new String[] {
                 "id.amangali.signal10g.ACTION_APPLY_SIGNAL",
                 "id.amangali.signal10g.ACTION_REFRESH_SIGNAL",
+                "id.amangali.signal10g.UPDATE_SIGNAL",
                 "id.amangali.signalbungul.ACTION_APPLY_SIGNAL",
+                "id.amangali.signalbungul.UPDATE_SIGNAL",
                 "android.intent.action.CONFIGURATION_CHANGED"
             };
             for (String act : actions) {
                 android.content.Intent br = new android.content.Intent(act);
+                br.putExtra("signal_text", currentSig);
+                br.putExtra("custom_signal_text", currentSig);
                 br.putExtra("ts", System.currentTimeMillis());
-                if (prefs != null) {
-                    br.putExtra("signal_text", prefs.getString("signal_text", "5G+"));
-                }
+                try {
+                    br.addFlags(android.content.Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);
+                } catch (Exception ignored) {}
                 sendBroadcast(br);
             }
+
             if (labelToast != null && !labelToast.isEmpty()) {
-                android.widget.Toast.makeText(MainActivity.this, labelToast, android.widget.Toast.LENGTH_SHORT).show();
+                android.widget.Toast.makeText(MainActivity.this, labelToast + " (" + currentSig + ")", android.widget.Toast.LENGTH_SHORT).show();
             }
         } catch (Exception ignored) {}
     }
@@ -265,7 +289,7 @@ public class MainActivity extends Activity {
         btn.setOnClickListener(new android.view.View.OnClickListener() {
             @Override
             public void onClick(android.view.View v) {
-                forceApplySignalNow("Perubahan ikon/sinyal diterapkan langsung!");
+                forceApplySignalNow("APPLY LIVE diterapkan");
             }
         });
         return btn;
