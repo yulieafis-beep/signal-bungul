@@ -1512,7 +1512,7 @@ public class TouchWizShadeHelper {
         modeLp.bottomMargin = dp(12);
         modeBar.setLayoutParams(modeLp);
 
-        final Button btnNotifMode = new Button(activity);
+        final android.widget.Button btnNotifMode = new android.widget.Button(activity);
         btnNotifMode.setText("Notifikasi");
         btnNotifMode.setAllCaps(false);
         btnNotifMode.setTextSize(13f);
@@ -1520,7 +1520,7 @@ public class TouchWizShadeHelper {
         btnNotifMode.setPadding(dp(10), dp(10), dp(10), dp(10));
         btnNotifMode.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
 
-        final Button btnQsMode = new Button(activity);
+        final android.widget.Button btnQsMode = new android.widget.Button(activity);
         btnQsMode.setText("QS");
         btnQsMode.setAllCaps(false);
         btnQsMode.setTextSize(13f);
@@ -1559,21 +1559,17 @@ public class TouchWizShadeHelper {
         tvNotifHeading.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
         notifHeader.addView(tvNotifHeading);
 
-        Button btnPermNotif = new Button(activity);
+        android.widget.Button btnPermNotif = new android.widget.Button(activity);
         btnPermNotif.setText("Akses Notif");
         btnPermNotif.setAllCaps(false);
         btnPermNotif.setTextSize(11f);
         btnPermNotif.setTextColor(android.graphics.Color.parseColor("#93C5FD"));
         btnPermNotif.setBackground(makeA17CardBg("#1E293B", 16f, "#334155"));
         btnPermNotif.setPadding(dp(12), dp(6), dp(12), dp(6));
-        btnPermNotif.setOnClickListener(v -> {
-            try {
-                activity.startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"));
-            } catch (Exception ignored) {}
-        });
+        btnPermNotif.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { try { activity.startActivity(new android.content.Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")); } catch (Exception ignored) {} } });
         notifHeader.addView(btnPermNotif);
 
-        Button btnClearNotif = new Button(activity);
+        android.widget.Button btnClearNotif = new android.widget.Button(activity);
         btnClearNotif.setText("Bersihkan");
         btnClearNotif.setAllCaps(false);
         btnClearNotif.setTextSize(11f);
@@ -1831,8 +1827,8 @@ public class TouchWizShadeHelper {
             }
         };
 
-        btnNotifMode.setOnClickListener(v -> showNotifLayout.run());
-        btnQsMode.setOnClickListener(v -> showQsLayout.run());
+        btnNotifMode.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showNotifLayout.run(); } });
+        btnQsMode.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { showQsLayout.run(); } });
 
         // Default open on Layout 2 (QS)
         showQsLayout.run();
@@ -1843,7 +1839,7 @@ public class TouchWizShadeHelper {
         android.graphics.drawable.GradientDrawable gd = new android.graphics.drawable.GradientDrawable();
         gd.setShape(android.graphics.drawable.GradientDrawable.RECTANGLE);
         gd.setColor(android.graphics.Color.parseColor(fillHex));
-        gd.setCornerRadius(dp(radiusDp));
+        gd.setCornerRadius(dp((int) radiusDp));
         gd.setStroke(dp(1), android.graphics.Color.parseColor(strokeHex));
         return gd;
     }

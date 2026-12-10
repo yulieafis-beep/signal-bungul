@@ -377,7 +377,7 @@ private void playSlideAnimation(View view, boolean z) {
         Button btnQsTop = makePillButton("QS", "#00000000", "#B8AFA6");
         this.tabBtnQs = btnQsTop;
         btnQsTop.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
-        btnQsTop.setOnClickListener(v -> switchTab(2, true));
+        btnQsTop.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) { switchTab(2, true); } });
         linearLayout4.addView(btnQsTop);
         android.widget.HorizontalScrollView topTabScroll = new android.widget.HorizontalScrollView(this);
         topTabScroll.setHorizontalScrollBarEnabled(false);
@@ -395,7 +395,7 @@ private void playSlideAnimation(View view, boolean z) {
             LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-2, -2);
             if (tIdx > 0) tLp.leftMargin = 12;
             tvTab.setLayoutParams(tLp);
-            tvTab.setOnClickListener(v -> switchTab(targetIdx, true));
+            tvTab.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) { switchTab(targetIdx, true); } });
         }
         linearLayout.addView(linearLayout4);
         FrameLayout frameLayout = new FrameLayout(this);
@@ -666,7 +666,7 @@ private void playSlideAnimation(View view, boolean z) {
             tv.setTextColor(android.graphics.Color.parseColor("#B8AFA6"));
             cell.addView(tv);
 
-            cell.setOnClickListener(v -> switchTab(targetTab, true));
+            cell.setOnClickListener(new android.view.View.OnClickListener() { @Override public void onClick(android.view.View v) { switchTab(targetTab, true); } });
             bottomNav4.addView(cell);
             dockIcons4[k] = iv;
             dockLabels4[k] = tv;
