@@ -471,161 +471,24 @@ public class TouchWizShadeHelper {
 
     // ==================== HALAMAN 2: KARTU PROFIL FACEBOOK ====================
     private View buildFacebookProfilePage() {
-        SharedPreferences prefs = activity.getSharedPreferences(PREFS_FB, Context.MODE_PRIVATE);
+        android.webkit.WebView webView = new android.webkit.WebView(activity);
+        webView.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
 
-        ScrollView scroll = new ScrollView(activity);
-        scroll.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        scroll.setBackgroundColor(Color.WHITE);
+        android.webkit.WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setUseWideViewPort(true);
 
-        LinearLayout container = new LinearLayout(activity);
-        container.setOrientation(LinearLayout.VERTICAL);
+        android.webkit.CookieManager cookieManager = android.webkit.CookieManager.getInstance();
+        cookieManager.setAcceptCookie(true);
+        cookieManager.setAcceptThirdPartyCookies(webView, true);
 
-        FrameLayout headerStack = new FrameLayout(activity);
-        headerStack.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(235)));
-
-        ivBanner = new ImageView(activity);
-        ivBanner.setLayoutParams(new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(180)));
-        ivBanner.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        ivBanner.setBackgroundColor(Color.parseColor("#1B4F72"));
-        loadSavedImage(ivBanner, "fb_banner.png", false);
-        ivBanner.setOnClickListener(v -> pickImage(REQ_PICK_BANNER));
-        headerStack.addView(ivBanner);
-
-        TextView btnBannerHint = new TextView(activity);
-        btnBannerHint.setText("📷 Ganti Sampul");
-        btnBannerHint.setTextColor(Color.WHITE);
-        btnBannerHint.setTextSize(11f);
-        btnBannerHint.setTypeface(Typeface.DEFAULT_BOLD);
-        btnBannerHint.setPadding(dp(10), dp(5), dp(10), dp(5));
-        GradientDrawable hintBg = new GradientDrawable();
-        hintBg.setColor(Color.parseColor("#99000000"));
-        hintBg.setCornerRadius(dp(14));
-        btnBannerHint.setBackground(hintBg);
-        FrameLayout.LayoutParams hintParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        hintParams.gravity = Gravity.TOP | Gravity.END;
-        hintParams.topMargin = dp(12);
-        hintParams.rightMargin = dp(12);
-        btnBannerHint.setLayoutParams(hintParams);
-        btnBannerHint.setOnClickListener(v -> pickImage(REQ_PICK_BANNER));
-        headerStack.addView(btnBannerHint);
-
-        ivProfilePic = new ImageView(activity);
-        FrameLayout.LayoutParams ppParams = new FrameLayout.LayoutParams(dp(116), dp(116));
-        ppParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        ivProfilePic.setLayoutParams(ppParams);
-        ivProfilePic.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        GradientDrawable ppRing = new GradientDrawable();
-        ppRing.setShape(GradientDrawable.OVAL);
-        ppRing.setColor(Color.parseColor("#D0D3D4"));
-        ppRing.setStroke(dp(4), Color.WHITE);
-        ivProfilePic.setBackground(ppRing);
-        loadSavedImage(ivProfilePic, "fb_pp.png", true);
-        ivProfilePic.setOnClickListener(v -> pickImage(REQ_PICK_PP));
-        headerStack.addView(ivProfilePic);
-
-        TextView tvBubble = new TextView(activity);
-        tvBubble.setText(prefs.getString("fb_mood", "Suasana saat ini..."));
-        tvBubble.setTextColor(Color.parseColor("#65676B"));
-        tvBubble.setTextSize(11f);
-        tvBubble.setPadding(dp(12), dp(6), dp(12), dp(6));
-        GradientDrawable bubbleBg = new GradientDrawable();
-        bubbleBg.setColor(Color.WHITE);
-        bubbleBg.setCornerRadius(dp(16));
-        bubbleBg.setStroke(dp(1), Color.parseColor("#E4E6EB"));
-        tvBubble.setBackground(bubbleBg);
-        FrameLayout.LayoutParams bubbleParams = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        bubbleParams.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
-        bubbleParams.bottomMargin = dp(104);
-        tvBubble.setLayoutParams(bubbleParams);
-        headerStack.addView(tvBubble);
-
-        container.addView(headerStack);
-
-        TextView tvName = new TextView(activity);
-        tvName.setText(prefs.getString("fb_name", "Sedang Mengetik"));
-        tvName.setTextColor(Color.parseColor("#050505"));
-        tvName.setTextSize(22f);
-        tvName.setTypeface(Typeface.DEFAULT_BOLD);
-        tvName.setGravity(Gravity.CENTER);
-        tvName.setPadding(dp(16), dp(8), dp(16), dp(2));
-        tvName.setOnClickListener(v -> openFacebookApp());
-        container.addView(tvName);
-
-        TextView tvFriends = new TextView(activity);
-        tvFriends.setText("788 teman  •  Ketuk nama untuk buka Facebook ↗");
-        tvFriends.setTextColor(Color.parseColor("#65676B"));
-        tvFriends.setTextSize(13f);
-        tvFriends.setGravity(Gravity.CENTER);
-        tvFriends.setPadding(dp(16), 0, dp(16), dp(12));
-        tvFriends.setOnClickListener(v -> openFacebookApp());
-        container.addView(tvFriends);
-
-        LinearLayout actionRow = new LinearLayout(activity);
-        actionRow.setOrientation(LinearLayout.HORIZONTAL);
-        actionRow.setPadding(dp(16), 0, dp(16), dp(14));
-
-        TextView btnStory = new TextView(activity);
-        btnStory.setText("+ Tambahkan ke cerita");
-        btnStory.setTextColor(Color.WHITE);
-        btnStory.setTextSize(13f);
-        btnStory.setTypeface(Typeface.DEFAULT_BOLD);
-        btnStory.setGravity(Gravity.CENTER);
-        btnStory.setPadding(dp(10), dp(10), dp(10), dp(10));
-        LinearLayout.LayoutParams b1 = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        b1.rightMargin = dp(8);
-        btnStory.setLayoutParams(b1);
-        GradientDrawable bgBlue = new GradientDrawable();
-        bgBlue.setColor(Color.parseColor("#1877F2"));
-        bgBlue.setCornerRadius(dp(8));
-        btnStory.setBackground(bgBlue);
-        btnStory.setOnClickListener(v -> openFacebookApp());
-        actionRow.addView(btnStory);
-
-        TextView btnEdit = new TextView(activity);
-        btnEdit.setText("✎ Edit profil");
-        btnEdit.setTextColor(Color.parseColor("#050505"));
-        btnEdit.setTextSize(13f);
-        btnEdit.setTypeface(Typeface.DEFAULT_BOLD);
-        btnEdit.setGravity(Gravity.CENTER);
-        btnEdit.setPadding(dp(10), dp(10), dp(10), dp(10));
-        btnEdit.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        GradientDrawable bgGray = new GradientDrawable();
-        bgGray.setColor(Color.parseColor("#E4E6EB"));
-        bgGray.setCornerRadius(dp(8));
-        btnEdit.setBackground(bgGray);
-        btnEdit.setOnClickListener(v -> openFacebookApp());
-        actionRow.addView(btnEdit);
-
-        container.addView(actionRow);
-
-        LinearLayout infoList = new LinearLayout(activity);
-        infoList.setOrientation(LinearLayout.VERTICAL);
-        infoList.setPadding(dp(18), dp(4), dp(18), dp(20));
-
-        addFbInfoRow(infoList, "🛡️", "Anda mengunci profil Anda", true);
-
-        TextView tvDetailHeader = new TextView(activity);
-        tvDetailHeader.setText("Sekilas");
-        tvDetailHeader.setTextColor(Color.parseColor("#050505"));
-        tvDetailHeader.setTextSize(16f);
-        tvDetailHeader.setTypeface(Typeface.DEFAULT_BOLD);
-        tvDetailHeader.setPadding(0, dp(10), 0, dp(8));
-        infoList.addView(tvDetailHeader);
-
-        addFbInfoRow(infoList, "📍", "Tinggal di Satui, Kalimantan Selatan, Indonesia", false);
-        addFbInfoRow(infoList, "🏠", "Dari Satui, Kalimantan Selatan, Indonesia", false);
-        addFbInfoRow(infoList, "💞", "Menikah dengan Yuliana", false);
-        addFbInfoRow(infoList, "👥", "7 anggota keluarga", false);
-        addFbInfoRow(infoList, "💬", "Berbicara Bahasa Banjar dan Bahasa Indonesia", false);
-
-        container.addView(infoList);
-        scroll.addView(container);
-        return scroll;
+        webView.setWebViewClient(new android.webkit.WebViewClient());
+        webView.loadUrl("https://m.facebook.com");
+        return webView;
     }
 
     private void addFbInfoRow(LinearLayout parent, String icon, String text, boolean bold) {
