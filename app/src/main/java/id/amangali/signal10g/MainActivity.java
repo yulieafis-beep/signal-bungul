@@ -263,8 +263,7 @@ public class MainActivity extends Activity {
                 br.putExtra("custom_signal_text", currentSig);
                 br.putExtra("ts", System.currentTimeMillis());
                 try {
-                    br.addFlags(android.content.Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);
-                } catch (Exception ignored) {}
+                                    } catch (Exception ignored) {}
                 sendBroadcast(br);
             }
 
