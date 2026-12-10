@@ -1602,7 +1602,7 @@ public class TouchWizShadeHelper {
                     String raw = sp.getString("recent_notifications", "");
                     if (raw != null && !raw.trim().isEmpty()) {
                         for (String line : raw.split("\n")) {
-                            String[] parts = line.split("\|\|", 3);
+                            String[] parts = line.split("\\|\\|", 3);
                             if (parts.length >= 2) {
                                 items.add(new String[]{parts[0], parts[1], parts.length > 2 ? parts[2] : "Baru saja"});
                             }
