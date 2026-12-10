@@ -1900,16 +1900,6 @@ public class TouchWizShadeHelper {
         return wrapper;
     }
 
-    private void sendMediaKey(int keyCode) {
-        try {
-            AudioManager am = (AudioManager) activity.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) {
-                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, keyCode));
-                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, keyCode));
-            }
-        } catch (Exception ignored) {}
-    }
-
     private View buildYtMusicPage() {
         LinearLayout root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
