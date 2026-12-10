@@ -1582,7 +1582,7 @@ public class TouchWizShadeHelper {
         });
         volCard.addView(seekVol);
 
-        // Playlist / Queue Section inside YT Music Card
+        // Playlist / Queue Section inside YT Music Card (Interactive + Shuffle on NEXT)
         LinearLayout plBox = new LinearLayout(activity);
         plBox.setOrientation(LinearLayout.VERTICAL);
         plBox.setBackground(makeA17CardBg("#161312", 18f, "#292524"));
@@ -1599,31 +1599,76 @@ public class TouchWizShadeHelper {
         plHeader.setLayoutParams(plhLp);
 
         TextView tvPlTitle = new TextView(activity);
-        tvPlTitle.setText("PLAYLIST / ANTREAN TERPUTAR");
+        tvPlTitle.setText("ANTREAN TERPUTAR");
         tvPlTitle.setTextColor(android.graphics.Color.parseColor("#F5EFEA"));
         tvPlTitle.setTextSize(12f);
         tvPlTitle.setTypeface(null, android.graphics.Typeface.BOLD);
         tvPlTitle.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
         plHeader.addView(tvPlTitle);
 
+        final android.content.SharedPreferences plPrefs = activity.getSharedPreferences("signal_bungul_prefs", 0);
+        final boolean[] shuffleMode = {plPrefs.getBoolean("yt_shuffle_next", false)};
+
+        final android.widget.Button btnShuffle = new android.widget.Button(activity);
+        btnShuffle.setAllCaps(true);
+        btnShuffle.setTextSize(10f);
+        btnShuffle.setTypeface(null, android.graphics.Typeface.BOLD);
+        btnShuffle.setPadding(dp(10), dp(4), dp(10), dp(4));
+
+        final Runnable renderShuffleBtn = new Runnable() {
+            @Override
+            public void run() {
+                if (shuffleMode[0]) {
+                    btnShuffle.setText("ACAK: ON");
+                    btnShuffle.setTextColor(android.graphics.Color.WHITE);
+                    btnShuffle.setBackground(makeA17CardBg("#E11D48", 12f, "#FB7185"));
+                } else {
+                    btnShuffle.setText("ACAK: OFF");
+                    btnShuffle.setTextColor(android.graphics.Color.parseColor("#D6D3D1"));
+                    btnShuffle.setBackground(makeA17CardBg("#262220", 12f, "#3A3430"));
+                }
+            }
+        };
+        renderShuffleBtn.run();
+
+        btnShuffle.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shuffleMode[0] = !shuffleMode[0];
+                plPrefs.edit().putBoolean("yt_shuffle_next", shuffleMode[0]).apply();
+                renderShuffleBtn.run();
+                android.widget.Toast.makeText(activity,
+                    shuffleMode[0] ? "Mode acak saat NEXT aktif" : "Mode acak saat NEXT nonaktif",
+                    android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        plHeader.addView(btnShuffle);
+
         android.widget.Button btnLib = new android.widget.Button(activity);
         btnLib.setText("LIBRARY");
         btnLib.setAllCaps(true);
-        btnLib.setTextSize(10.5f);
+        btnLib.setTextSize(10f);
         btnLib.setTypeface(null, android.graphics.Typeface.BOLD);
         btnLib.setTextColor(android.graphics.Color.parseColor("#FB7185"));
         btnLib.setBackground(makeA17CardBg("#262220", 12f, "#3A3430"));
         btnLib.setPadding(dp(10), dp(4), dp(10), dp(4));
+        LinearLayout.LayoutParams libLp = new LinearLayout.LayoutParams(-2, -2);
+        libLp.leftMargin = dp(6);
+        btnLib.setLayoutParams(libLp);
         btnLib.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try {
-                    android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://music.youtube.com/library/playlists"));
+                    android.content.Intent it = new android.content.Intent(
+                        android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse("https://music.youtube.com/library/playlists"));
                     it.setPackage("com.google.android.apps.youtube.music");
                     activity.startActivity(it);
                 } catch (Exception e) {
                     try {
-                        activity.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://music.youtube.com/library/playlists")));
+                        activity.startActivity(new android.content.Intent(
+                            android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("https://music.youtube.com/library/playlists")));
                     } catch (Exception ignored) {}
                 }
             }
@@ -1635,40 +1680,118 @@ public class TouchWizShadeHelper {
         plList.setOrientation(LinearLayout.VERTICAL);
         plBox.addView(plList);
 
-        String[] sampleTracks = {
+        final java.util.List<String> queueItems = new java.util.ArrayList<>();
+        String savedHistory = plPrefs.getString("yt_queue_history", "");
+        if (savedHistory != null && !savedHistory.trim().isEmpty()) {
+            for (String line : savedHistory.split("\n")) {
+                String clean = line.trim();
+                if (!clean.isEmpty() && !queueItems.contains(clean)) {
+                    queueItems.add(clean);
+                }
+            }
+        }
+        String[] seedTracks = {
             "Tumarima • Nina Gasentra",
             "Aku Hanya Tersinggah • Nina Gasentra",
             "KISINAN 2 • Lagu Terputar",
             "Antara Benci dan Cinta • Meyda Rahma"
         };
-        for (int idx = 0; idx < sampleTracks.length; idx++) {
-            final String itemText = sampleTracks[idx];
-            TextView row = new TextView(activity);
-            row.setText((idx + 1) + ".  " + itemText);
-            row.setTextColor(android.graphics.Color.parseColor("#E7E5E4"));
-            row.setTextSize(12f);
-            row.setSingleLine(true);
-            row.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            row.setBackground(makeA17CardBg("#1E1A18", 12f, "#2E2925"));
-            row.setPadding(dp(12), dp(9), dp(12), dp(9));
-            LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
-            if (idx > 0) rLp.topMargin = dp(6);
-            row.setLayoutParams(rLp);
-            row.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    String[] parts = itemText.split(" • ", 2);
-                    android.content.SharedPreferences edSp = activity.getSharedPreferences("signal_bungul_prefs", 0);
-                    android.content.SharedPreferences.Editor ed = edSp.edit();
-                    ed.putString("yt_track_title", parts[0]);
-                    if (parts.length > 1) ed.putString("yt_track_artist", parts[1]);
-                    ed.apply();
-                    tvSong.setText(parts[0]);
-                    if (parts.length > 1) tvArtist.setText(parts[1]);
-                }
-            });
-            plList.addView(row);
+        for (String st : seedTracks) {
+            if (!queueItems.contains(st)) {
+                queueItems.add(st);
+            }
         }
+
+        final Runnable rebuildQueueView = new Runnable() {
+            @Override
+            public void run() {
+                plList.removeAllViews();
+                String curSong = tvSong.getText() != null ? tvSong.getText().toString() : "";
+                String curArt = tvArtist.getText() != null ? tvArtist.getText().toString() : "";
+                String activeKey = (curSong + " • " + curArt).trim();
+
+                int limit = Math.min(queueItems.size(), 8);
+                for (int idx = 0; idx < limit; idx++) {
+                    final String itemText = queueItems.get(idx);
+                    final boolean isCurrent = !curSong.isEmpty() && itemText.equalsIgnoreCase(activeKey);
+
+                    TextView row = new TextView(activity);
+                    row.setText((isCurrent ? "▶ " : (idx + 1) + ". ") + itemText);
+                    row.setTextColor(isCurrent
+                        ? android.graphics.Color.WHITE
+                        : android.graphics.Color.parseColor("#E7E5E4"));
+                    row.setTextSize(12f);
+                    row.setTypeface(null, isCurrent ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+                    row.setSingleLine(true);
+                    row.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    row.setBackground(isCurrent
+                        ? makeA17CardBg("#3B151E", 12f, "#E11D48")
+                        : makeA17CardBg("#1E1A18", 12f, "#2E2925"));
+                    row.setPadding(dp(12), dp(9), dp(12), dp(9));
+                    LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
+                    if (idx > 0) rLp.topMargin = dp(6);
+                    row.setLayoutParams(rLp);
+
+                    row.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            String[] parts = itemText.split(" • ", 2);
+                            String chosenTitle = parts[0].trim();
+                            String chosenArtist = parts.length > 1 ? parts[1].trim() : "";
+                            tvSong.setText(chosenTitle);
+                            if (!chosenArtist.isEmpty()) {
+                                tvArtist.setText(chosenArtist);
+                            }
+                            plPrefs.edit()
+                                .putString("yt_track_title", chosenTitle)
+                                .putString("yt_track_artist", chosenArtist)
+                                .apply();
+                            sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+                            android.widget.Toast.makeText(activity,
+                                "Dipilih: " + chosenTitle + " (kontrol lewat player aktif)",
+                                android.widget.Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                    plList.addView(row);
+                }
+            }
+        };
+
+        // Bungkus ulang tombol NEXT agar saat ACAK: ON memilih lagu acak dari antrean & memicu NEXT
+        btnNext.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (shuffleMode[0] && queueItems.size() > 1) {
+                    int randIdx = new java.util.Random().nextInt(queueItems.size());
+                    String picked = queueItems.get(randIdx);
+                    String[] parts = picked.split(" • ", 2);
+                    String rTitle = parts[0].trim();
+                    String rArtist = parts.length > 1 ? parts[1].trim() : "";
+                    tvSong.setText(rTitle);
+                    if (!rArtist.isEmpty()) tvArtist.setText(rArtist);
+                    plPrefs.edit()
+                        .putString("yt_track_title", rTitle)
+                        .putString("yt_track_artist", rArtist)
+                        .apply();
+                    rebuildQueueView.run();
+                }
+                sendMediaKey(android.view.KeyEvent.KEYCODE_MEDIA_NEXT);
+                pollHandler.postDelayed(syncMediaMetadata, 350L);
+                pollHandler.postDelayed(syncMediaMetadata, 1000L);
+                pollHandler.postDelayed(rebuildQueueView, 1150L);
+            }
+        });
+
+        // Catat lagu yang sedang tampil ke antrean jika baru
+        String initTitle = tvSong.getText() != null ? tvSong.getText().toString().trim() : "";
+        String initArtist = tvArtist.getText() != null ? tvArtist.getText().toString().trim() : "";
+        if (!initTitle.isEmpty()) {
+            String combined = initArtist.isEmpty() ? initTitle : (initTitle + " • " + initArtist);
+            if (!queueItems.contains(combined)) {
+                queueItems.add(0, combined);
+            }
+        }
+        rebuildQueueView.run();
 
         card.addView(plBox);
 
