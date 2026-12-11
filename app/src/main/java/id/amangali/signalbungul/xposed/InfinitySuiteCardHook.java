@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import de.robv.android.xposed.IXposedHookLoadPackage;
@@ -31,9 +32,16 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
             protected void afterHookedMethod(MethodHookParam param) throws Throwable {
                 Activity activity = (Activity) param.thisObject;
                 View root = activity.findViewById(android.R.id.content);
-                if (root != null) {
-                    root.postDelayed(() -> injectBesideAod(activity, root), 150);
-                }
+                if (root == null) return;
+
+                root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
+                    @Override
+                    public void onGlobalLayout() {
+                        if (root.getWidth() > 0 && root.getHeight() > 0) {
+                            injectBesideAod(activity, root);
+                        }
+                    }
+                });
             }
         };
 
@@ -45,53 +53,73 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
         if (root.findViewWithTag("signal_bungul_card") != null) return;
 
         TextView aodLabel = findTextViewContaining(root, "kustomisasi aod");
-        if (aodLabel == null) {
-            aodLabel = findTextViewContaining(root, "aod");
-        }
         if (aodLabel == null) return;
 
-        View cardTarget = findCardContainer(aodLabel);
-        if (cardTarget == null || !(cardTarget.getParent() instanceof ViewGroup)) return;
+        View outerAodCard = findOuterCardView(aodLabel);
+        if (outerAodCard == null || !(outerAodCard.getParent() instanceof ViewGroup)) return;
 
-        ViewGroup parent = (ViewGroup) cardTarget.getParent();
-        int index = parent.indexOfChild(cardTarget);
+        ViewGroup parent = (ViewGroup) outerAodCard.getParent();
+        int index = parent.indexOfChild(outerAodCard);
         if (index < 0) return;
 
-        View signalCard = buildSignalCard(activity, cardTarget.getHeight());
+        int cardHeight = outerAodCard.getHeight();
+        if (cardHeight <= 0) return;
 
-        if (parent instanceof LinearLayout && ((LinearLayout) parent).getOrientation() == LinearLayout.HORIZONTAL) {
-            LinearLayout.LayoutParams lpAod = new LinearLayout.LayoutParams(0, cardTarget.getHeight() > 0 ? cardTarget.getHeight() : ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lpAod.setMarginEnd(16);
-            cardTarget.setLayoutParams(lpAod);
+        hideClockPreviewInside(outerAodCard);
 
-            LinearLayout.LayoutParams lpSig = new LinearLayout.LayoutParams(0, cardTarget.getHeight() > 0 ? cardTarget.getHeight() : ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lpSig.setMarginStart(16);
-            signalCard.setLayoutParams(lpSig);
+        View signalCard = buildSignalCard(activity);
 
-            parent.addView(signalCard, index + 1);
-        } else {
-            LinearLayout row = new LinearLayout(activity);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            ViewGroup.LayoutParams rowLp = cardTarget.getLayoutParams();
-            if (rowLp == null) {
-                rowLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        ViewGroup.LayoutParams origLp = outerAodCard.getLayoutParams();
+        ViewGroup.MarginLayoutParams rowLp = (origLp instanceof ViewGroup.MarginLayoutParams)
+                ? new ViewGroup.MarginLayoutParams((ViewGroup.MarginLayoutParams) origLp)
+                : new ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardHeight);
+        rowLp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        rowLp.height = cardHeight;
+
+        parent.removeViewAt(index);
+
+        LinearLayout.LayoutParams lpAod = new LinearLayout.LayoutParams(0, cardHeight, 1f);
+        lpAod.setMarginEnd(14);
+        outerAodCard.setLayoutParams(lpAod);
+
+        LinearLayout.LayoutParams lpSig = new LinearLayout.LayoutParams(0, cardHeight, 1f);
+        lpSig.setMarginStart(14);
+        signalCard.setLayoutParams(lpSig);
+
+        row.addView(outerAodCard);
+        row.addView(signalCard);
+        parent.addView(row, index, rowLp);
+    }
+
+    private View findOuterCardView(View start) {
+        View current = start;
+        View candidate = null;
+        while (current.getParent() instanceof ViewGroup) {
+            ViewGroup p = (ViewGroup) current.getParent();
+            if (p.getId() == android.R.id.content) break;
+            if (p.getWidth() >= 850 && p.getHeight() >= 140 && p.getHeight() <= 450) {
+                candidate = p;
             }
+            current = p;
+        }
+        return candidate;
+    }
 
-            parent.removeViewAt(index);
-
-            int h = cardTarget.getHeight() > 0 ? cardTarget.getHeight() : ViewGroup.LayoutParams.WRAP_CONTENT;
-            LinearLayout.LayoutParams lpAod = new LinearLayout.LayoutParams(0, h, 1f);
-            lpAod.setMarginEnd(16);
-            cardTarget.setLayoutParams(lpAod);
-
-            LinearLayout.LayoutParams lpSig = new LinearLayout.LayoutParams(0, h, 1f);
-            lpSig.setMarginStart(16);
-            signalCard.setLayoutParams(lpSig);
-
-            row.addView(cardTarget);
-            row.addView(signalCard);
-            parent.addView(row, index, rowLp);
+    private void hideClockPreviewInside(View root) {
+        if (root instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) root;
+            for (int i = 0; i < vg.getChildCount(); i++) {
+                View child = vg.getChildAt(i);
+                if (findTextViewContaining(child, "kustomisasi aod") == null) {
+                    child.setVisibility(View.GONE);
+                } else {
+                    hideClockPreviewInside(child);
+                }
+            }
         }
     }
 
@@ -112,47 +140,27 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
         return null;
     }
 
-    private View findCardContainer(View start) {
-        View current = start;
-        while (current.getParent() instanceof ViewGroup) {
-            ViewGroup p = (ViewGroup) current.getParent();
-            if (p.getId() == android.R.id.content) break;
-            if (p.getBackground() != null && p.getWidth() > 300) {
-                return p;
-            }
-            current = p;
-        }
-        return start;
-    }
-
-    private View buildSignalCard(Context ctx, int targetHeight) {
+    private View buildSignalCard(Context ctx) {
         LinearLayout card = new LinearLayout(ctx);
         card.setTag("signal_bungul_card");
         card.setOrientation(LinearLayout.VERTICAL);
         card.setGravity(Gravity.CENTER);
         card.setClickable(true);
         card.setFocusable(true);
-        card.setPadding(32, 32, 32, 32);
+        card.setPadding(24, 24, 24, 24);
 
         GradientDrawable bg = new GradientDrawable();
-        bg.setCornerRadius(48f);
+        bg.setCornerRadius(56f);
         bg.setColor(Color.parseColor("#2B2220"));
         card.setBackground(bg);
 
         TextView title = new TextView(ctx);
         title.setText("Signal Bungul");
         title.setTextColor(Color.parseColor("#F5E6E0"));
-        title.setTextSize(16f);
+        title.setTextSize(15f);
         title.setGravity(Gravity.CENTER);
 
-        TextView sub = new TextView(ctx);
-        sub.setText("id.amangali.signalbungul");
-        sub.setTextColor(Color.parseColor("#C9B4AE"));
-        sub.setTextSize(11f);
-        sub.setGravity(Gravity.CENTER);
-
         card.addView(title);
-        card.addView(sub);
 
         card.setOnClickListener(v -> {
             Intent intent = new Intent(SIGNAL_ACTION);
