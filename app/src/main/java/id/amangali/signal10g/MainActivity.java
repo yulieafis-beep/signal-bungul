@@ -589,7 +589,7 @@ private void playSlideAnimation(View view, boolean z) {
         linearLayoutMakeCardContainer.addView(buttonMakePillButton6);
         final CheckBox checkBox = new CheckBox(this);
         checkBox.setTextColor(Color.parseColor(str4));
-        checkBox.setChecked(z);
+        checkBox.setChecked(false);
         checkBox.setPadding(8, 20, 0, 4);
         checkBox.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() { // from class: id.amangali.signalbungul.MainActivity$$ExternalSyntheticLambda10
             @Override // android.widget.CompoundButton.OnCheckedChangeListener
