@@ -809,7 +809,6 @@ private void playSlideAnimation(View view, boolean z) {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onCreate$6(SharedPreferences sharedPreferences, CompoundButton compoundButton, boolean z) {
-                .putBoolean("hide_volte_icon", false)
         notifyLiveUpdate();
     }
 
@@ -856,7 +855,6 @@ private void playSlideAnimation(View view, boolean z) {
         if (!strTrim2.startsWith("#")) {
             strTrim2 = "#" + strTrim2;
         };
-                .putBoolean("hide_volte_icon", false)
         notifyLiveUpdate();
         Toast.makeText(this, "Diterapkan ke Status Bar: " + strTrim, 0).show();
     }
