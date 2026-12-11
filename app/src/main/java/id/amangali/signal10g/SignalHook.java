@@ -130,6 +130,7 @@ public class SignalHook implements IXposedHookLoadPackage {
         } catch (Throwable unused) {
             return false;
         }
+        return false;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
