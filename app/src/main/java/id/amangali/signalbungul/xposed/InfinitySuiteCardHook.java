@@ -34,6 +34,7 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
                 View root = activity.findViewById(android.R.id.content);
                 if (root == null) return;
 
+                root.postDelayed(() -> injectBesideAod(activity, root), 200);
                 root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
                     @Override
                     public void onGlobalLayout() {
@@ -53,17 +54,25 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
         if (root.findViewWithTag("signal_bungul_card") != null) return;
 
         TextView aodLabel = findTextViewContaining(root, "kustomisasi aod");
+        if (aodLabel == null) {
+            aodLabel = findTextViewContaining(root, "aod");
+        }
         if (aodLabel == null) return;
 
         View outerAodCard = findOuterCardView(aodLabel);
-        if (outerAodCard == null || !(outerAodCard.getParent() instanceof ViewGroup)) return;
+        if (outerAodCard == null || !(outerAodCard.getParent() instanceof ViewGroup)) {
+            XposedBridge.log("SignalBungulHook: outerAodCard null");
+            return;
+        }
 
         ViewGroup parent = (ViewGroup) outerAodCard.getParent();
         int index = parent.indexOfChild(outerAodCard);
         if (index < 0) return;
 
         int cardHeight = outerAodCard.getHeight();
-        if (cardHeight <= 0) return;
+        if (cardHeight <= 0) {
+            cardHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
+        }
 
         hideClockPreviewInside(outerAodCard);
 
@@ -73,26 +82,26 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
 
-        ViewGroup.LayoutParams origLp = outerAodCard.getLayoutParams();
-        ViewGroup.MarginLayoutParams rowLp = (origLp instanceof ViewGroup.MarginLayoutParams)
-                ? new ViewGroup.MarginLayoutParams((ViewGroup.MarginLayoutParams) origLp)
-                : new ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, cardHeight);
-        rowLp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-        rowLp.height = cardHeight;
+        ViewGroup.MarginLayoutParams rowLp = new ViewGroup.MarginLayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                cardHeight > 0 ? cardHeight : ViewGroup.LayoutParams.WRAP_CONTENT
+        );
 
         parent.removeViewAt(index);
 
-        LinearLayout.LayoutParams lpAod = new LinearLayout.LayoutParams(0, cardHeight, 1f);
+        int childH = cardHeight > 0 ? cardHeight : ViewGroup.LayoutParams.WRAP_CONTENT;
+        LinearLayout.LayoutParams lpAod = new LinearLayout.LayoutParams(0, childH, 1f);
         lpAod.setMarginEnd(14);
         outerAodCard.setLayoutParams(lpAod);
 
-        LinearLayout.LayoutParams lpSig = new LinearLayout.LayoutParams(0, cardHeight, 1f);
+        LinearLayout.LayoutParams lpSig = new LinearLayout.LayoutParams(0, childH, 1f);
         lpSig.setMarginStart(14);
         signalCard.setLayoutParams(lpSig);
 
         row.addView(outerAodCard);
         row.addView(signalCard);
         parent.addView(row, index, rowLp);
+        XposedBridge.log("SignalBungulHook: injected Signal Bungul beside AOD");
     }
 
     private View findOuterCardView(View start) {
@@ -101,12 +110,14 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
         while (current.getParent() instanceof ViewGroup) {
             ViewGroup p = (ViewGroup) current.getParent();
             if (p.getId() == android.R.id.content) break;
-            if (p.getWidth() >= 850 && p.getHeight() >= 140 && p.getHeight() <= 450) {
+            String cls = p.getClass().getName().toLowerCase();
+            if (cls.contains("recyclerview")) break;
+            if (p.getWidth() >= 500 || p.getMeasuredWidth() >= 500) {
                 candidate = p;
             }
             current = p;
         }
-        return candidate;
+        return candidate != null ? candidate : (start.getParent() instanceof View ? (View) start.getParent() : start);
     }
 
     private void hideClockPreviewInside(View root) {
@@ -114,7 +125,7 @@ public class InfinitySuiteCardHook implements IXposedHookLoadPackage {
             ViewGroup vg = (ViewGroup) root;
             for (int i = 0; i < vg.getChildCount(); i++) {
                 View child = vg.getChildAt(i);
-                if (findTextViewContaining(child, "kustomisasi aod") == null) {
+                if (findTextViewContaining(child, "aod") == null) {
                     child.setVisibility(View.GONE);
                 } else {
                     hideClockPreviewInside(child);
