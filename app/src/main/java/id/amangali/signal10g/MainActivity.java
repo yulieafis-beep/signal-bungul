@@ -855,7 +855,7 @@ private void playSlideAnimation(View view, boolean z) {
         }
         if (!strTrim2.startsWith("#")) {
             strTrim2 = "#" + strTrim2;
-        }
+        };
                 .putBoolean("hide_volte_icon", false)
         notifyLiveUpdate();
         Toast.makeText(this, "Diterapkan ke Status Bar: " + strTrim, 0).show();
