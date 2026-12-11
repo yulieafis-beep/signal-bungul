@@ -39,7 +39,11 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+                    <intent-filter>
+                <action android:name="id.amangali.signal10g.action.OPEN_SIGNAL_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+</activity>
 
         <service
             android:name=".NotifListenerService"

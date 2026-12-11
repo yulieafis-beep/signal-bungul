@@ -36,7 +36,6 @@ import java.util.Locale;
 public class SignalHook implements IXposedHookLoadPackage {
     public static final String ACTION_UPDATE_CONFIG = "id.amangali.signalbungul.ACTION_UPDATE_CONFIG";
     public static final String KEY_COLOR = "custom_signal_color";
-    public static final String KEY_HIDE_VOLTE = "hide_volte_icon";
     public static final String KEY_LABEL = "custom_signal_text";
     public static final String KEY_NET_ENABLE = "net_speed_enable";
     public static final String KEY_NET_HIDE_IDLE = "net_speed_hide_idle";
@@ -128,7 +127,6 @@ public class SignalHook implements IXposedHookLoadPackage {
     public static boolean isHideVolte() {
         try {
             ensurePrefs();
-            return xPrefs.getBoolean(KEY_HIDE_VOLTE, false);
         } catch (Throwable unused) {
             return false;
         }

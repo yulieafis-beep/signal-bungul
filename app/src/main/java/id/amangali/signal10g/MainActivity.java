@@ -41,7 +41,6 @@ public class MainActivity extends Activity {
     private TouchWizShadeHelper shadeHelper;
     private static final String ACTION_UPDATE_CONFIG = "id.amangali.signalbungul.ACTION_UPDATE_CONFIG";
     private static final String KEY_COLOR = "custom_signal_color";
-    private static final String KEY_HIDE_VOLTE = "hide_volte_icon";
     private static final String KEY_LABEL = "custom_signal_text";
     private static final String KEY_NET_ENABLE = "net_speed_enable";
     private static final String KEY_NET_HIDE_IDLE = "net_speed_hide_idle";
@@ -375,7 +374,6 @@ private void playSlideAnimation(View view, boolean z) {
         int i = prefs.getInt("custom_signal_size", 105);
         String string2 = prefs.getString("custom_signal_color", "#FFFFFF");
         int[] iArr = {prefs.getInt("custom_signal_style", 0)};
-        boolean z = prefs.getBoolean("hide_volte_icon", false);
         boolean z2 = prefs.getBoolean("net_speed_enable", true);
         final int[] iArr2 = {prefs.getInt("net_speed_mode", 1)};
         final int[] iArr3 = {prefs.getInt("net_speed_unit", 0)};
@@ -590,7 +588,6 @@ private void playSlideAnimation(View view, boolean z) {
         });
         linearLayoutMakeCardContainer.addView(buttonMakePillButton6);
         final CheckBox checkBox = new CheckBox(this);
-        checkBox.setText("Sembunyikan Ikon VoLTE / HD");
         checkBox.setTextColor(Color.parseColor(str4));
         checkBox.setChecked(z);
         checkBox.setPadding(8, 20, 0, 4);
@@ -812,7 +809,7 @@ private void playSlideAnimation(View view, boolean z) {
 
     /* JADX INFO: Access modifiers changed from: private */
     public /* synthetic */ void lambda$onCreate$6(SharedPreferences sharedPreferences, CompoundButton compoundButton, boolean z) {
-        sharedPreferences.edit().putBoolean("hide_volte_icon", z).apply(); syncLivePropsToTmp(sharedPreferences);
+                .putBoolean("hide_volte_icon", false)
         notifyLiveUpdate();
     }
 
@@ -859,7 +856,7 @@ private void playSlideAnimation(View view, boolean z) {
         if (!strTrim2.startsWith("#")) {
             strTrim2 = "#" + strTrim2;
         }
-        sharedPreferences.edit().putString("custom_signal_text", strTrim).putInt("custom_signal_size", seekBar.getProgress() + 50).putString("custom_signal_color", strTrim2).putInt("custom_signal_style", iArr[0]).putBoolean("hide_volte_icon", checkBox.isChecked()).putBoolean("net_speed_enable", checkBox2.isChecked()).putInt("net_speed_mode", iArr2[0]).putInt("net_speed_unit", iArr3[0]).putBoolean("net_speed_hide_idle", checkBox3.isChecked()).putInt("net_speed_size", seekBar2.getProgress() + 7).apply(); syncLivePropsToTmp(sharedPreferences);
+                .putBoolean("hide_volte_icon", false)
         notifyLiveUpdate();
         Toast.makeText(this, "Diterapkan ke Status Bar: " + strTrim, 0).show();
     }
